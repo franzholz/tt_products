@@ -39,11 +39,12 @@ use JambageCom\TtProducts\Api\Localization;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_orderaddress_view extends tx_ttproducts_table_base_view
 {
     public $dataArray; // array of read in frontend users
-    public $table;		 // object of the type tx_table_db
+    public $table;		 // object of the type TableDb
     public $fields = [];
     public $tableconf;
     public $piVar = 'fe';
@@ -82,9 +83,8 @@ class tx_ttproducts_orderaddress_view extends tx_ttproducts_table_base_view
             } elseif (strpos($tag, $markerLogin . '_') === 0) {
                 if (
                     CompatibilityUtility::isLoggedIn() &&
-                    isset($GLOBALS['TSFE']->fe_user->user) &&
-                    is_array($GLOBALS['TSFE']->fe_user->user) &&
-                    isset($GLOBALS['TSFE']->fe_user->user['uid'])
+                    is_array(RequestApi::getFeUserRecord()) &&
+                    !empty(RequestApi::getFeUserRecord()['uid'])
                 ) {
                     $wrappedSubpartArray['###LOGIN_TEMPLATE###'] = ['', ''];
                 } else {
@@ -93,9 +93,8 @@ class tx_ttproducts_orderaddress_view extends tx_ttproducts_table_base_view
             } elseif (strpos($tag, $markerNologin . '_') === 0) {
                 if (
                     CompatibilityUtility::isLoggedIn() &&
-                    isset($GLOBALS['TSFE']->fe_user->user) &&
-                    is_array($GLOBALS['TSFE']->fe_user->user) &&
-                    isset($GLOBALS['TSFE']->fe_user->user['uid'])
+                    is_array(RequestApi::getFeUserRecord()) &&
+                    !empty(RequestApi::getFeUserRecord()['uid'])
                 ) {
                     $subpartArray['###NOLOGIN_TEMPLATE###'] = '';
                 } else {

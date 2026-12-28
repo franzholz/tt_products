@@ -39,7 +39,7 @@ namespace JambageCom\TtProducts\Hooks;
  *
  */
 use TYPO3\CMS\Core\SingletonInterface;
-use TYPO3\CMS\Core\TypoScript\TemplateService;
+use JambageCom\TtProducts\Service\BackendTypoScriptService;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\RootlineUtility;
@@ -59,15 +59,8 @@ class OrderBackend implements SingletonInterface
         // Field configuration from TCA:
         $config = $parameterArray['fieldConf']['config'];
         $pageId = $this->getCurrentPageId();
-        $template = GeneralUtility::makeInstance(TemplateService::class);
-        $template->tt_track = false;
-        $rootline = GeneralUtility::makeInstance(
-            RootlineUtility::class,
-            $pageId
-        )->get();
-        $template->runThroughTemplates($rootline, 0);
-        $template->generateConfig();
-        $setup = $template->setup;
+        $setup = GeneralUtility::makeInstance(BackendTypoScriptService::class)
+            ->getSetup((int)$pageId, $request ?? null);
         $conf = [];
         if (isset($setup['plugin.']['tt_products.'])) {
             $conf = $setup['plugin.']['tt_products.'];

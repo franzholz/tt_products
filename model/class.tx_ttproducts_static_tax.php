@@ -50,6 +50,7 @@ use JambageCom\Div2007\Api\StaticInfoTablesApi;
 use JambageCom\Div2007\Utility\ExtensionUtility;
 
 use JambageCom\TtProducts\Api\CustomerApi;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_static_tax extends tx_ttproducts_table_base
 {
@@ -222,7 +223,7 @@ class tx_ttproducts_static_tax extends tx_ttproducts_table_base
                     $zoneField = $orderAdressObj->getField('zone');
                     if ($tableconf['zoneReference'] == 'uid') {
                         $zoneArray =
-                        $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                        Db::selectRows(
                             'zn_code',
                             'static_country_zones',
                             'uid=' . intval($storeRow[$zoneField])
@@ -338,7 +339,7 @@ class tx_ttproducts_static_tax extends tx_ttproducts_table_base
             $uids = implode(',', $uidArray);
             $where = 'uid_local IN (' . $uids . ')' . $pageRepository->enableFields('tt_products_products_mm_tax_categories');
             $rowArray =
-            $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+            Db::selectRows(
                 '*',
                 'tt_products_products_mm_tax_categories',
                 $where

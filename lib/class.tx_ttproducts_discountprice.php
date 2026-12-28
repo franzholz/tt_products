@@ -53,8 +53,9 @@ class tx_ttproducts_discountprice extends tx_ttproducts_pricecalc_base implement
                 $result = true;
             } else {
                 foreach ($gr_list as $k1 => $val) {
-                    if ((floatval($val) > 0) && ($getDiscount == 0) && !empty($GLOBALS['TSFE']->fe_user->groupData['title'])) {
-                        $result = (strcmp($GLOBALS['TSFE']->fe_user->groupData['title'], $conf['discountGroupName']) == 0);
+                    $groupTitleArray = RequestApi::getFeUserGroupTitles();
+                    if ((floatval($val) > 0) && ($getDiscount == 0) && !empty($groupTitleArray[(int)$val])) {
+                        $result = (strcmp((string)$groupTitleArray[(int)$val], (string)$conf['discountGroupName']) == 0);
                     }
                 }
             }

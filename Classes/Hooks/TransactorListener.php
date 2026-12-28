@@ -52,6 +52,7 @@ use JambageCom\TtProducts\Api\CustomerApi;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\PaymentShippingHandling;
 use JambageCom\TtProducts\Controller\Base\Creator;
+use JambageCom\TtProducts\Database\Db;
 
 class TransactorListener
 {
@@ -106,7 +107,7 @@ class TransactorListener
 
         $where_clause = $orderTablename . '.uid=' . intval($orderUid);
         $where_clause .= ' AND ' . $orderTablename . '.deleted=0 AND ' . $orderTablename . '.hidden=1';
-        $orderRow = $GLOBALS['TYPO3_DB']->exec_SELECTgetSingleRow('*', $orderTablename, $where_clause);
+        $orderRow = Db::selectSingleRow('*', $orderTablename, $where_clause);
         $basketRec = $basketApi->getBasketRec($orderRow);
         $controlCreatorObj = GeneralUtility::makeInstance(Creator::class);
         $result =

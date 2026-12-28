@@ -43,6 +43,7 @@ use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\TtProducts\Api\CustomerApi;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_field_creditpoints extends tx_ttproducts_field_base
 {
@@ -123,7 +124,7 @@ class tx_ttproducts_field_creditpoints extends tx_ttproducts_field_base
                 }
                 if ($feUserRecord['tt_products_creditpoints'] != $fieldsArrayFeUsers['tt_products_creditpoints']) {
                     $feUserRecord['tt_products_creditpoints'] = $fieldsArrayFeUsers['tt_products_creditpoints']; // store it also for the global FE user data
-                    $GLOBALS['TYPO3_DB']->exec_UPDATEquery('fe_users', 'uid=' . intval($feUserRecord['uid']), $fieldsArrayFeUsers);
+                    Db::update('fe_users', 'uid=' . intval($feUserRecord['uid']), $fieldsArrayFeUsers);
                     $rc = $creditpointsTotal;
                 }
             }

@@ -60,6 +60,8 @@ use JambageCom\TtProducts\Api\ControlApi;
 use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\VariantApi;
+use JambageCom\TtProducts\Api\RequestApi;
+use TYPO3\CMS\Core\Utility\PathUtility;
 
 
 class Creator implements SingletonInterface
@@ -89,7 +91,7 @@ class Creator implements SingletonInterface
         $staticInfoApi = GeneralUtility::makeInstance(StaticInfoTablesApi::class);
         $useStaticInfoTables = $staticInfoApi->init();
         if (ApplicationType::fromRequest($request)->isFrontend()) {
-            $pageUid = (int) $GLOBALS['TSFE']->id;
+            $pageUid = (int) RequestApi::getPageId();
             $rootlineUtility = GeneralUtility::makeInstance(RootlineUtility::class, $pageUid);
             $rootline = $rootlineUtility->get();
         }
@@ -128,7 +130,7 @@ class Creator implements SingletonInterface
         ) {
             $conf['errorLog'] = '';
         } elseif ($conf['errorLog']) {
-            $conf['errorLog'] = GeneralUtility::resolveBackPath(Environment::getLegacyConfigPath() . '../' . $conf['errorLog']);
+            $conf['errorLog'] = PathUtility::getCanonicalPath(Environment::getLegacyConfigPath() . '/../' . $conf['errorLog']);
         }
 
         $wrap = $cObj->stdWrap($conf['pid_list'] ?? '', $conf['pid_list.'] ?? '');

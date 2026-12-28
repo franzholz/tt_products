@@ -44,6 +44,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use JambageCom\Div2007\Utility\FrontendUtility;
 use JambageCom\Div2007\Utility\TableUtility;
 use JambageCom\TtProducts\Api\ControlApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_field_media_view extends tx_ttproducts_field_base_view
 {
@@ -451,7 +453,7 @@ class tx_ttproducts_field_media_view extends tx_ttproducts_field_base_view
 
                 if (
                     $theCode == 'EMAIL' &&
-                    $GLOBALS['TSFE']->absRefPrefix == ''
+                    RequestApi::getConfigValue('absRefPrefix') == ''
                 ) {
                     $domain = $this->conf['domain'];
                     FrontendUtility::fixImageCodeAbsRefPrefix(
@@ -598,7 +600,7 @@ class tx_ttproducts_field_media_view extends tx_ttproducts_field_base_view
                     $enableFields = TableUtility::enableFields($conftable);
                     $where_clause .= $enableFields;
                     $res =
-                        $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                        Db::select(
                             '*',
                             $conftable,
                             $where_clause,
@@ -607,7 +609,7 @@ class tx_ttproducts_field_media_view extends tx_ttproducts_field_base_view
                             1
                         );
                     // only first found row will be used
-                    $imageRow = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
+                    $imageRow = $res->fetchAssociative();
                 }
             }
 

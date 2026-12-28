@@ -43,19 +43,20 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\Div2007\Api\StaticInfoTablesApi;
 use JambageCom\Div2007\Utility\ExtensionUtility;
-use JambageCom\Div2007\Utility\StaticInfoTablesUtility;
 
 use JambageCom\TtProducts\Api\ControlApi;
 use JambageCom\TtProducts\Api\CustomerApi;
 use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\PaymentShippingHandling;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_info_view implements SingletonInterface
 {
     public $conf;
     public $config;
-    public $country;			// object of the type tx_table_db
+    public $country;			// object of the type TableDb
     public $password;	// automatically generated random password for a new frontend user
     public $bHasBeenInitialised = false;
     protected $modelObj;
@@ -334,7 +335,7 @@ class tx_ttproducts_info_view implements SingletonInterface
                 }
 
                 $markerArray['###PERSON_ZONE_DISPLAY###'] =
-                    StaticInfoTablesUtility::getTitleFromIsoCode(
+                    $staticInfoApi->getTitleFromIsoCode(
                         'static_country_zones',
                         [
                             $zoneCodeArray['billing'],
@@ -342,7 +343,7 @@ class tx_ttproducts_info_view implements SingletonInterface
                         ]
                     );
                 $markerArray['###DELIVERY_ZONE_DISPLAY###'] =
-                    StaticInfoTablesUtility::getTitleFromIsoCode(
+                    $staticInfoApi->getTitleFromIsoCode(
                         'static_country_zones',
                         [
                             $zoneCodeArray['delivery'],
@@ -465,7 +466,7 @@ class tx_ttproducts_info_view implements SingletonInterface
                     $orChecks = [];
                     $memberGroups = GeneralUtility::trimExplode(',', $this->conf['UIDstoreGroup']);
                     foreach ($memberGroups as $value) {
-                        $orChecks[] = $GLOBALS['TYPO3_DB']->listQuery('usergroup', $value, $tablename);
+                        $orChecks[] = Db::listQuery('usergroup', $value, $tablename);
                     }
                     $where_clause = implode(' OR ', $orChecks);
                 }
@@ -548,11 +549,11 @@ class tx_ttproducts_info_view implements SingletonInterface
         }
 
         // Fe users:
-        $markerArray['###FE_USER_TT_PRODUCTS_DISCOUNT###'] = $GLOBALS['TSFE']->fe_user->user['tt_products_discount'] ?? '';
-        $markerArray['###FE_USER_USERNAME###'] = $GLOBALS['TSFE']->fe_user->user['username'] ?? '';
-        $markerArray['###FE_USER_UID###'] = $GLOBALS['TSFE']->fe_user->user['uid'] ?? '';
+        $markerArray['###FE_USER_TT_PRODUCTS_DISCOUNT###'] = RequestApi::getFeUserRecord()['tt_products_discount'] ?? '';
+        $markerArray['###FE_USER_USERNAME###'] = RequestApi::getFeUserRecord()['username'] ?? '';
+        $markerArray['###FE_USER_UID###'] = RequestApi::getFeUserRecord()['uid'] ?? '';
         $bAgb = (isset($infoArray['billing']['agb']) && $infoArray['billing']['agb'] && (!isset($piVars['agb']) || $piVars['agb'] > 0));
-        $markerArray['###FE_USER_CNUM###'] = $GLOBALS['TSFE']->fe_user->user['cnum'] ?? '';
+        $markerArray['###FE_USER_CNUM###'] = RequestApi::getFeUserRecord()['cnum'] ?? '';
         $markerArray['###PERSON_AGB###'] = 'value="1" ' . ($bAgb ? 'checked="checked"' : '');
         $markerArray['###USERNAME###'] = $infoArray['billing']['email'] ?? '';
         $markerArray['###PASSWORD###'] = $this->password;

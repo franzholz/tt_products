@@ -1,0 +1,55 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module"/>
+
+<f:section name="Content">
+    <h1><f:translate key="{LLPrefix}title"/></h1>
+
+    <ul class="nav nav-tabs mb-3">
+        <f:for each="{menu}" as="item">
+            <li class="nav-item">
+                <a class="nav-link{f:if(condition: item.active, then: ' active')}" href="{item.uri}">{item.title}</a>
+            </li>
+        </f:for>
+    </ul>
+
+    <f:if condition="{id} == 0">
+        <f:then>
+            <div class="alert alert-info">
+                <f:translate key="LLL:EXT:tt_products/Resources/Private/Language/locallang.xlf:module.select_page"/>
+            </div>
+        </f:then>
+        <f:else>
+            <f:if condition="{finished}">
+                <f:then>
+                    <h3><f:translate key="{LLPrefix}finished"/></h3>
+                    <p class="text-info"><f:format.raw>{information}</f:format.raw></p>
+                    <a class="btn btn-default" href="{formAction}">
+                        <f:translate key="LLL:EXT:tt_products/Resources/Private/Language/locallang.xlf:module.continue"/>
+                    </a>
+                </f:then>
+                <f:else>
+                    <form method="post" action="{formAction}">
+                        <input type="hidden" name="id" value="{id}">
+                        <input type="hidden" name="action" value="{action}">
+                        <h3><f:translate key="{LLPrefix}warning"/></h3>
+                        <f:if condition="{action} != 'fal'">
+                            <p><f:translate key="{LLPrefix}pid_src" arguments="{0: id}"/></p>
+                        </f:if>
+                        <f:if condition="{action} == 'move'">
+                            <div class="form-group mb-3">
+                                <label for="move-destination-id"><f:translate key="{LLPrefix}pid_dest"/>:</label>
+                                <input type="text" class="form-control" size="8" name="move[destination]" id="move-destination-id" value="{move.destination}">
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="move-age-id"><f:translate key="{LLPrefix}age"/>:</label>
+                                <input type="text" class="form-control" size="8" name="move[age]" id="move-age-id" value="{move.age}">
+                            </div>
+                        </f:if>
+                        <input type="submit" class="btn btn-primary" name="execute" value="{f:translate(key: '{LLPrefix}start')}">
+                    </form>
+                </f:else>
+            </f:if>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

@@ -62,6 +62,7 @@ use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\PaymentShippingHandling;
 use JambageCom\TtProducts\Model\Field\FieldInterface;
 use JambageCom\TtProducts\View\RelatedList;
+use JambageCom\TtProducts\Api\RequestApi;
 
 
 
@@ -737,12 +738,12 @@ class tx_ttproducts_basket_view implements SingletonInterface
                     $activity = 'info';
                 }
                 if ($activity) {
-                    $bUseXHTML = !empty($GLOBALS['TSFE']->config['config']['xhtmlDoctype']);
+                    $bUseXHTML = !empty(RequestApi::getConfigValue('xhtmlDoctype'));
                     $hiddenFields .= '<input type="hidden" name="' . TT_PRODUCTS_EXT . '[activity][' . $activity . ']" value="1" ' . ($bUseXHTML ? '/' : '') . '>';
                 }
             }
             $markerArray['###HIDDENFIELDS###'] = $hiddenFields;
-            $pid = ($conf['PIDbasket'] ?? $GLOBALS['TSFE']->id);
+            $pid = ($conf['PIDbasket'] ?? RequestApi::getPageId());
 
             $confCache = [];
             $excludeList = '';
@@ -913,8 +914,8 @@ class tx_ttproducts_basket_view implements SingletonInterface
             $addQueryString = [];
 
             // $addQueryString['id'] = $pidagb;
-            if ($GLOBALS['TSFE']->type) {
-                $addQueryString['type'] = $GLOBALS['TSFE']->type;
+            if (RequestApi::getPageType()) {
+                $addQueryString['type'] = RequestApi::getPageType();
             }
 
             $pointerExcludeArray = array_keys($parameterApi->getPointerParamsCodeArray());
@@ -1224,7 +1225,7 @@ class tx_ttproducts_basket_view implements SingletonInterface
                 $multiOrderArray,
                 $this->useArticles,
                 $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][TT_PRODUCTS_EXT]['pageAsCategory'],
-                $GLOBALS['TSFE']->id,
+                RequestApi::getPageId(),
                 $errorCode
             );
 

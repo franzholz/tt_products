@@ -42,12 +42,12 @@ use Psr\Http\Message\ServerRequestInterface;
 
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
-use TYPO3\CMS\Frontend\Resource\FilePathSanitizer;
 
 use JambageCom\Transactor\Api\PaymentApi;
 use JambageCom\Transactor\Api\Start;
 use JambageCom\Transactor\Api\Address;
 use JambageCom\Transactor\Api\PaymentAp;
+use JambageCom\TtProducts\Api\FileApi;
 
 class PaymentGatewayApi implements SingletonInterface
 {
@@ -72,8 +72,7 @@ class PaymentGatewayApi implements SingletonInterface
             isset($basketExtra['payment.'])
         ) {
             if (isset($basketExtra['payment.']['handleScript'])) {
-                $sanitizer = GeneralUtility::makeInstance(FilePathSanitizer::class);
-                $handleScript = $sanitizer->sanitize($basketExtra['payment.']['handleScript']);
+                $handleScript = FileApi::sanitize($basketExtra['payment.']['handleScript']);
                 $this->setHandleScript($handleScript);
             } elseif (
                 isset($basketExtra['payment.']['handleLib']) &&

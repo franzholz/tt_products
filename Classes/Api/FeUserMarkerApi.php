@@ -43,7 +43,6 @@ class FeUserMarkerApi implements SingletonInterface
             GeneralUtility::makeInstance(Frontend::class);
         $context = GeneralUtility::makeInstance(Context::class);
 
-        $typoScriptFrontendController = $api->getTypoScriptFrontendController();
         $marker = 'FE_GROUP';
         $markerLogin = 'LOGIN';
         $markerNologin = 'NOLOGIN';

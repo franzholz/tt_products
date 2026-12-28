@@ -38,6 +38,7 @@
 
 use JambageCom\Div2007\Utility\TableUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_graduated_price
 {
@@ -177,7 +178,7 @@ class tx_ttproducts_graduated_price
 
             // Fetching the products
             $res =
-                $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                Db::select(
                     '*',
                     $from,
                     $where,
@@ -189,14 +190,14 @@ class tx_ttproducts_graduated_price
             $result = [];
             $newDataArray = [];
 
-            while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+            while ($row = $res->fetchAssociative()) {
                 $result[] = $this->dataArray[$row['uid']] = $newDataArray[$row['uid']] = $row;
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res->free();
 
             if (is_array($uid)) {
                 $res =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                    Db::select(
                         '*',
                         $foreignConfig['mmtable'],
                         $uidWhere,
@@ -205,10 +206,10 @@ class tx_ttproducts_graduated_price
                         $limit
                     );
                 unset($this->mmArray[$row['product_uid']]);
-                while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+                while ($row = $res->fetchAssociative()) {
                     $this->mmArray[$row['product_uid']][] = $row['graduated_price_uid'];
                 }
-                $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                $res->free();
             } else {
                 unset($this->mmArray[$uid]);
                 foreach ($newDataArray as $k => $v) {

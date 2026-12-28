@@ -44,6 +44,7 @@ use TYPO3\CMS\Core\Utility\MathUtility;
 
 use JambageCom\Div2007\Utility\FrontendUtility;
 use JambageCom\TtProducts\SessionHandler\SessionHandler;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_control_memo
 {
@@ -277,7 +278,7 @@ class tx_ttproducts_control_memo
 
         if ($bFeuser) {
             $fe_user_uid = FrontendUtility::getFrontEndUser('uid');
-            $GLOBALS['TYPO3_DB']->exec_UPDATEquery('fe_users', 'uid=' . $fe_user_uid, $fieldsArray);
+            Db::update('fe_users', 'uid=' . $fe_user_uid, $fieldsArray);
         } else {
             SessionHandler::storeSession('feuser', $fieldsArray);
         }

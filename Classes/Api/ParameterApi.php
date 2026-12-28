@@ -41,6 +41,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 
 // replacement for the former class tx_ttproducts_model_control
@@ -500,7 +501,7 @@ class ParameterApi implements SingletonInterface
             foreach ($fieldArray as $field) {
                 $rcArray[] =
                 $alias . $aliasPostfix . '.' . $field . ' REGEXP ' .
-                $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                Db::quote(
                     '^([[:print:]]*[' . $regexpDelimiter . '])*(' . $sword . ')([[:print:]]*[[:blank:]]*)*([' . $regexpDelimiter . '][[:print:]]*)*$',
                                                    $tablename
                 );
@@ -672,7 +673,7 @@ class ParameterApi implements SingletonInterface
 
                         if (isset($configArray) && is_array($configArray) || in_array($field, $enableFieldArray)) {
                             if ($configArray['eval'] == 'date') {
-                                $searchboxWhere = 'YEAR(' . $searchAlias . $aliasPostfix . '.' . $field . ')=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($positionSearchValue, $searchTablename);
+                                $searchboxWhere = 'YEAR(' . $searchAlias . $aliasPostfix . '.' . $field . ')=' . Db::quote($positionSearchValue, $searchTablename);
                             } else {
                                 if ($delimiter != '') {
                                     if ($searchVars['query'] == 'IN') {
@@ -680,12 +681,12 @@ class ParameterApi implements SingletonInterface
                                         $tmpParamArray = GeneralUtility::trimExplode(',', $positionSearchValue);
                                         foreach ($tmpParamArray as $param => $v) {
                                             if ($v != '') {
-                                                $valueArray[] = $GLOBALS['TYPO3_DB']->fullQuoteStr($v, $searchTablename);
+                                                $valueArray[] = Db::quote($v, $searchTablename);
                                             }
                                         }
                                         $searchboxWhereArray = [];
                                         foreach ($valueArray as $v) {
-                                            $searchboxWhereArray[] = $searchAlias . $aliasPostfix . '.' . $field . ' REGEXP ' . $GLOBALS['TYPO3_DB']->fullQuoteStr('.*[' . $delimiter . ']*' . $positionSearchValue . '[' . $delimiter . ']*.*', $searchTablename);
+                                            $searchboxWhereArray[] = $searchAlias . $aliasPostfix . '.' . $field . ' REGEXP ' . Db::quote('.*[' . $delimiter . ']*' . $positionSearchValue . '[' . $delimiter . ']*.*', $searchTablename);
                                         }
                                         $searchboxWhere = implode(' OR ', $searchboxWhereArray);
                                         // TODO
@@ -711,11 +712,11 @@ class ParameterApi implements SingletonInterface
                                         }
                                         $searchboxWhereArray = [];
                                         foreach ($valueArray as $v) {
-                                            $searchboxWhereArray[] = $searchAlias . $aliasPostfix . '.' . $field . ' LIKE ' . $GLOBALS['TYPO3_DB']->fullQuoteStr($v . '%', $searchTablename);
+                                            $searchboxWhereArray[] = $searchAlias . $aliasPostfix . '.' . $field . ' LIKE ' . Db::quote($v . '%', $searchTablename);
                                         }
                                         $searchboxWhere = '(' . implode(' OR ', $searchboxWhereArray) . ')';
                                     } else {
-                                        $searchboxWhere = $searchAlias . $aliasPostfix . '.' . $field . ' LIKE ' . $GLOBALS['TYPO3_DB']->fullQuoteStr($positionSearchValue . '%', $searchTablename);
+                                        $searchboxWhere = $searchAlias . $aliasPostfix . '.' . $field . ' LIKE ' . Db::quote($positionSearchValue . '%', $searchTablename);
                                     }
                                 }
                             }

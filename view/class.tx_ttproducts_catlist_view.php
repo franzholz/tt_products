@@ -39,6 +39,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\TtProducts\Api\BasketApi;
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Api\RequestApi;
 
 
 class tx_ttproducts_catlist_view extends tx_ttproducts_catlist_view_base
@@ -433,7 +434,7 @@ class tx_ttproducts_catlist_view extends tx_ttproducts_catlist_view_base
                 $addQueryString = [];
                 $markerArray =
                     $this->urlObj->addURLMarkers(
-                        $GLOBALS['TSFE']->id,
+                        RequestApi::getPageId(),
                         $markerArray,
                         $theCode,
                         $addQueryString,

@@ -39,14 +39,12 @@ use Psr\Http\Message\ServerRequestInterface;
 
 use TYPO3\CMS\Core\Service\MarkerBasedTemplateService;
 use TYPO3\CMS\Core\SingletonInterface;
-use TYPO3\CMS\Core\TypoScript\Parser\TypoScriptParser;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\HttpUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Core\Utility\VersionNumberUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
-use TYPO3\CMS\Frontend\Resource\FilePathSanitizer;
 
 use JambageCom\Div2007\Utility\ConfigUtility;
 use JambageCom\Div2007\Utility\ErrorUtility;
@@ -64,6 +62,9 @@ use JambageCom\TtProducts\Api\PluginApi;
 use JambageCom\TtProducts\Controller\ActivityController;
 use JambageCom\TtProducts\Controller\WithdrawalController;
 use JambageCom\TtProducts\Domain\Model\Dto\EmConfiguration;
+use JambageCom\TtProducts\Api\RequestApi;
+use JambageCom\TtProducts\Api\TypoScriptApi;
+use JambageCom\TtProducts\Api\FileApi;
 
 class tx_ttproducts_main implements SingletonInterface
 {
@@ -145,7 +146,7 @@ class tx_ttproducts_main implements SingletonInterface
         if ($typo3VersionMain >= 13) {
             $id = $request->getAttribute('frontend.page.information')->getId();
         } else {
-            $id = $GLOBALS['TSFE']->id;
+            $id = RequestApi::getPageId();
         }
         $parameterApi->setId($id);
 
@@ -172,15 +173,8 @@ class tx_ttproducts_main implements SingletonInterface
         $flexformTyposcript = FlexformUtility::get($flexformArray, 'myTS');
 
         if ($flexformTyposcript) {
-            $tsparser = GeneralUtility::makeInstance(
-                TypoScriptParser::class
-            );
-            // Copy conf into existing setup
-            $tsparser->setup = $conf;
-            // Parse the new Typoscript
-            $tsparser->parse($flexformTyposcript);
-            // Copy the resulting setup back into conf
-            $conf = $tsparser->setup;
+            // Parse the new Typoscript and merge it into the existing conf
+            $conf = TypoScriptApi::mergeSetup($conf, $flexformTyposcript);
         }
         $this->pibaseClass = $pibaseClass;
         $conf['code'] ??= '';
@@ -343,7 +337,7 @@ class tx_ttproducts_main implements SingletonInterface
 
         if (!empty($conf['pathToJquery'])) {
             // include your own library
-            $GLOBALS['TSFE']->additionalHeaderData[TT_PRODUCTS_EXT . '-jquery'] = '<script src="' . GeneralUtility::getFileAbsFileName($conf['pathToJquery']) . '" type="text/javascript" ></script>';
+            RequestApi::addHeaderData(TT_PRODUCTS_EXT . '-jquery', '<script src="' . GeneralUtility::getFileAbsFileName($conf['pathToJquery']) . '" type="text/javascript" ></script>');
         }
 
         return $result;
@@ -941,7 +935,7 @@ class tx_ttproducts_main implements SingletonInterface
                         $paramsString .= ' ' . $param . ' ' . $value;
                     }
 
-                    $outputPath = GeneralUtility::getIndpEnv('TYPO3_DOCUMENT_ROOT');
+                    $outputPath = \TYPO3\CMS\Core\Core\Environment::getPublicPath();
                     $outputPath .= '/typo3temp/tt_products/';
                     $filename = $outputPath . 'testseite.pdf';
 
@@ -1086,12 +1080,11 @@ class tx_ttproducts_main implements SingletonInterface
                 $fileName = $javaScriptConf['file'];
                 $incFile = '';
 
-                $sanitizer = GeneralUtility::makeInstance(FilePathSanitizer::class);
-                $incFile = $sanitizer->sanitize($fileName);
+                $incFile = FileApi::sanitize($fileName);
 
                 if ($incFile != '' && !$javaScriptObj->getIncluded($incFile)) {
                     $text = '<script type="text/javascript" src="' . $incFile . '" ></script>';
-                    $GLOBALS['TSFE']->additionalHeaderData[$prefixId] = $text;
+                    RequestApi::addHeaderData($prefixId, $text);
                     $javaScriptObj->setIncluded($incFile);
                 }
             }
@@ -1112,8 +1105,7 @@ class tx_ttproducts_main implements SingletonInterface
                 $fileName = $cssObj->conf['file'];
                 $incFile = '';
 
-                $sanitizer = GeneralUtility::makeInstance(FilePathSanitizer::class);
-                $incFile = $sanitizer->sanitize($fileName);
+                $incFile = FileApi::sanitize($fileName);
 
                 if ($incFile != '') {
                     $result = '<style type="text/css">@import "' . $incFile . '"</style>' . chr(13) . $content;
@@ -1139,7 +1131,7 @@ class tx_ttproducts_main implements SingletonInterface
 
         $control = tx_ttproducts_control_basket::readControl();
         if ($control) {
-            $control['pid'] = $GLOBALS['TSFE']->id;
+            $control['pid'] = RequestApi::getPageId();
             tx_ttproducts_control_basket::writeControl($control);
         }
         $result = preg_replace('~(*ANY)\A\s*\R|\s*(?!\r\n)\s$~mu', '', $result);
@@ -1314,7 +1306,7 @@ class tx_ttproducts_main implements SingletonInterface
         $markerArray['###FORM_URL###'] =
             FrontendUtility::getTypoLink_URL(
                 $cObj,
-                $GLOBALS['TSFE']->id,
+                RequestApi::getPageId(),
                 $urlObj->getLinkParams('', [], true)
             );
 
@@ -1423,7 +1415,7 @@ class tx_ttproducts_main implements SingletonInterface
             $content .= $ctrlContent;
         } else {
             // page where to usually go
-            $pid = ($conf['PIDbasket'] && $conf['clickIntoBasket'] ? $conf['PIDbasket'] : $GLOBALS['TSFE']->id);
+            $pid = ($conf['PIDbasket'] && $conf['clickIntoBasket'] ? $conf['PIDbasket'] : RequestApi::getPageId());
 
             // List all products:
             $listView = GeneralUtility::makeInstance('tx_ttproducts_list_view');

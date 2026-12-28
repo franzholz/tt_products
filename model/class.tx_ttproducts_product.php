@@ -47,6 +47,7 @@ use JambageCom\Div2007\Utility\TableUtility;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\VariantApi;
 use JambageCom\TtProducts\Model\Field\FieldInterface;
+use JambageCom\TtProducts\Database\Db;
 
 
 class tx_ttproducts_product extends tx_ttproducts_article_base
@@ -331,7 +332,7 @@ class tx_ttproducts_product extends tx_ttproducts_article_base
             $value = trim((string) $currentRow[$field]);
 
             $regexpValue =
-                $GLOBALS['TYPO3_DB']->quoteStr(
+                Db::quoteStr(
                     preg_quote($value),
                     $articleObj->getTablename()
                 );
@@ -574,15 +575,15 @@ class tx_ttproducts_product extends tx_ttproducts_article_base
                         }
                         $downloadUidArray = array_unique($downloadUidArray);
                         $falUidArray = array_unique($falUidArray);
-                        $downloadUidArray = $GLOBALS['TYPO3_DB']->cleanIntArray($downloadUidArray);
-                        $falUidArray = $GLOBALS['TYPO3_DB']->cleanIntArray($falUidArray);
+                        $downloadUidArray = Db::cleanIntArray($downloadUidArray);
+                        $falUidArray = Db::cleanIntArray($falUidArray);
 
                         if (is_array($downloadUidArray) && count($downloadUidArray)) {
                             $where_clause .= ' AND uid_foreign IN(' . implode(',', $downloadUidArray) . ')';
                         }
 
                         $rowArray =
-                            $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                            Db::selectRows(
                                 '*',
                                 $mmTable[$type]['table'],
                                 $where_clause,
@@ -625,7 +626,7 @@ class tx_ttproducts_product extends tx_ttproducts_article_base
                             );
 
                         $downloadRowArray =
-                            $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                            Db::selectRows(
                                 '*',
                                 $tablename,
                                 $where_clause,
@@ -657,7 +658,7 @@ class tx_ttproducts_product extends tx_ttproducts_article_base
 
                                     $where_clause .= $enable_where_clause . $whereUid;
                                     $fileRowArray =
-                                        $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                                        Db::selectRows(
                                             'uid,uid_local,uid_foreign',
                                             $fileTablename,
                                             $where_clause,

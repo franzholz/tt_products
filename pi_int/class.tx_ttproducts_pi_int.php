@@ -39,6 +39,7 @@ use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_pi_int implements SingletonInterface
 {
@@ -66,12 +67,12 @@ class tx_ttproducts_pi_int implements SingletonInterface
             $content = $pibaseObj->main($content, $conf);
         } else {
             if (count($conf) > 2) {
-                $errorText = $GLOBALS['TSFE']->sL(
+                $errorText = RequestApi::translate(
                     'LLL:EXT:' . TT_PRODUCTS_EXT . $languageSubpath . 'PiInt/locallang.xlf:no_template'
                 );
                 $content = str_replace('|', 'plugin.tt_products.templateFile', $errorText);
             } else {
-                $errorText = $GLOBALS['TSFE']->sL(
+                $errorText = RequestApi::translate(
                     'LLL:EXT:' . TT_PRODUCTS_EXT . $languageSubpath . 'PiInt/locallang.xlf:no_setup'
                 );
             }

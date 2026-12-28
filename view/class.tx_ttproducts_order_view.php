@@ -42,6 +42,8 @@ use JambageCom\Div2007\Utility\TableUtility;
 
 use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
 {
@@ -101,7 +103,7 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
         $piVars = $parameterApi->getPiVars();
         $prefix = $parameterApi->getPrefixId();
 
-        $pid = $GLOBALS['TSFE']->id;
+        $pid = RequestApi::getPageId();
         $urlObj = GeneralUtility::makeInstance('tx_ttproducts_url_view');
         $addQueryString = '';
         $excludeList = '';
@@ -185,12 +187,14 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
         $conf = $cnf->conf;
 
         $res =
-            $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+            Db::select(
                 '*',
                 $from,
                 $where . ($orderBy != '' ? ' ORDER BY ' . $orderBy : '')
             );
-        $count = $GLOBALS['TYPO3_DB']->sql_num_rows($res);
+        $orderRowArray = $res->fetchAllAssociative();
+        $res->free();
+        $count = count($orderRowArray);
 
         if ($count) {
             $orderObj = $this->getModelObj();
@@ -206,7 +210,7 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
             $orderitem = $templateService->getSubpart($frameWork, '###ORDER_ITEM###');
             $tablename = 'fe_users';
 
-            while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+            foreach ($orderRowArray as $row) {
                 $markerArray['###TRACKING_CODE###'] = $row['tracking_code'];
                 $markerArray['###ORDER_DATE###'] = $cObj->stdWrap($row['crdate'], $conf['orderDate_stdWrap.'] ?? '');
 
@@ -229,23 +233,23 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
             }
 
             if (strpos($frameWork, '###CREDIT_POINTS_VOUCHER###') !== false) {
-                $res2 = $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                $res2 = Db::select(
                     'username',
                     $tablename,
                     'tt_products_vouchercode=' .
-                        $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                        Db::quote(
                             $username,
                             $tablename
                         )
                 );
-                $num_rows = $GLOBALS['TYPO3_DB']->sql_num_rows($res2) * 5;
-                $GLOBALS['TYPO3_DB']->sql_free_result($res2);
+                $num_rows = count($res2->fetchAllAssociative()) * 5;
+                $res2->free();
             } else {
                 $num_rows = 0;
             }
 
             if (strpos($frameWork, '###CREDIT_POINTS_TOTAL###') !== false) {
-                $res3 = $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                $res3 = Db::select(
                     'tt_products_creditpoints ',
                     $tablename,
                     'uid=' . intval($feusers_uid) . ' AND NOT deleted'
@@ -253,10 +257,10 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
                 $totalcreditpoints = 0;
 
                 if ($res3 !== false) {
-                    while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res3)) {
+                    while ($row = $res3->fetchAssociative()) {
                         $totalcreditpoints = $row['tt_products_creditpoints'];
                     }
-                    $GLOBALS['TYPO3_DB']->sql_free_result($res3);
+                    $res3->free();
                 }
             }
 
@@ -285,7 +289,7 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
         }
 
         if ($res !== false) {
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res->free();
         }
     }
 
@@ -598,7 +602,7 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
                 $where = 'pid IN (' . implode(',', $pidArray) . ')' . $enableFields;
 
                 $feGroupArray =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                    Db::selectRows(
                         'uid,title',
                         'fe_groups',
                         $where
@@ -741,20 +745,20 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
             }
 
             if ($feusers_uid) {
-                $res1 = $GLOBALS['TYPO3_DB']->exec_SELECTquery('uid,name ', 'fe_users', 'uid=' . intval($feusers_uid));
-                $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res1);
-                $GLOBALS['TYPO3_DB']->sql_free_result($res1);
+                $res1 = Db::select('uid,name ', 'fe_users', 'uid=' . intval($feusers_uid));
+                $row = $res1->fetchAssociative();
+                $res1->free();
                 static::setFeuserMarker($feuserMarker, $row, $markerArray);
 
                 $markerArray['###' . $fegroupMarker . '_TITLE###'] = '';
             }
 
             if ($fegroups_uid) {
-                $res1 = $GLOBALS['TYPO3_DB']->exec_SELECTquery('title ', 'fe_groups', 'uid="' . intval($fegroups_uid) . '"');
-                if ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res1)) {
+                $res1 = Db::select('title ', 'fe_groups', 'uid="' . intval($fegroups_uid) . '"');
+                if ($row = $res1->fetchAssociative()) {
                     $fegroupName = $row['title'];
                 }
-                $GLOBALS['TYPO3_DB']->sql_free_result($res1);
+                $res1->free();
 
                 $markerArray['###' . $feuserMarker . '_NUMBER###'] = '';
                 $markerArray['###' . $feuserMarker . '_NAME###'] = '';
@@ -795,7 +799,7 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
                                 }
                             }
                         } else {
-                            $where .= ' AND ' . $field . '=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($value, $itemTable->getTableObj()->getName());
+                            $where .= ' AND ' . $field . '=' . Db::quote($value, $itemTable->getTableObj()->getName());
                         }
                     }
                 }
@@ -964,13 +968,13 @@ class tx_ttproducts_order_view extends tx_ttproducts_table_base_view
             $where = '';
             if ($feusers_uid) {
                 $res1 =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                    Db::select(
                         'name ',
                         'fe_users',
                         'uid=' . intval($feusers_uid)
                     );
-                $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res1);
-                $GLOBALS['TYPO3_DB']->sql_free_result($res1);
+                $row = $res1->fetchAssociative();
+                $res1->free();
 
                 static::setFeuserMarker(
                     $feuserMarker,

@@ -40,6 +40,7 @@ declare(strict_types=1);
  */
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_creditpoints_div
 {
@@ -142,8 +143,8 @@ class tx_ttproducts_creditpoints_div
         if ($username) {
             $uidFeuser = '';
             // get the "old" creditpoints for the user
-            $res1 = $GLOBALS['TYPO3_DB']->exec_SELECTquery('uid, tt_products_creditpoints', 'fe_users', 'username=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($username, 'fe_users'));
-            if ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res1)) {
+            $res1 = Db::select('uid, tt_products_creditpoints', 'fe_users', 'username=' . Db::quote($username, 'fe_users'));
+            if ($row = $res1->fetchAssociative()) {
                 $ttproductscreditpoints = $row['tt_products_creditpoints'];
                 $uidFeuser = $row['uid'];
             }
@@ -151,7 +152,7 @@ class tx_ttproducts_creditpoints_div
                 $fieldsArrayFeUserCredit = [];
                 $fieldsArrayFeUserCredit['tt_products_creditpoints'] = $ttproductscreditpoints + $creditpoints;
 
-                $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                Db::update(
                     'fe_users',
                     'uid=' . intval($uidFeuser),
                     $fieldsArrayFeUserCredit

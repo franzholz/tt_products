@@ -63,6 +63,8 @@ use JambageCom\TtProducts\Api\PluginApi;
 use JambageCom\TtProducts\Api\VariantApi;
 use JambageCom\TtProducts\Model\Field\FieldInterface;
 use JambageCom\TtProducts\View\RelatedList;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 
 class tx_ttproducts_list_view
@@ -546,7 +548,7 @@ class tx_ttproducts_list_view
                 $conf['useArticles']
             );
         }
-        $pidMemo = ($conf['PIDmemo'] ?? $GLOBALS['TSFE']->id);
+        $pidMemo = ($conf['PIDmemo'] ?? RequestApi::getPageId());
 
         $sqlTableArray = [];
         $tableAliasArray = [];
@@ -733,7 +735,7 @@ class tx_ttproducts_list_view
                         }
                     }
                 } else {
-                    $where .= ' AND ' . $field . '=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($value, $itemTable->getTableObj()->name);
+                    $where .= ' AND ' . $field . '=' . Db::quote($value, $itemTable->getTableObj()->name);
                 }
             }
         }
@@ -875,7 +877,7 @@ class tx_ttproducts_list_view
                         0,
                         false,
                         $addressObj->fieldArray['name'] . '=' .
-                        $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                        Db::quote(
                             $addressUid,
                             $addressObj->getTablename(),
                             '',
@@ -884,7 +886,7 @@ class tx_ttproducts_list_view
                     );
 
                 $addressText = $addressRow[$addressObj->fieldArray['name']];
-                $whereAddress = ' AND (' . $itemTable->fieldArray['address'] . '=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($addressText, $addressObj->getTablename()) . ')';
+                $whereAddress = ' AND (' . $itemTable->fieldArray['address'] . '=' . Db::quote($addressText, $addressObj->getTablename()) . ')';
             }
             $where .= $whereAddress;
         }
@@ -964,7 +966,7 @@ class tx_ttproducts_list_view
             $searchWhere = '';
             foreach ($piVars['search'] as $field => $value) {
                 if (isset($GLOBALS['TCA'][$tablename]['columns'][$field])) {
-                    $searchWhere .= ' AND ' . $field . '=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($value, $tablename);
+                    $searchWhere .= ' AND ' . $field . '=' . Db::quote($value, $tablename);
                 }
             }
             $where .= $searchWhere;
@@ -1040,7 +1042,7 @@ class tx_ttproducts_list_view
 
                 // Substitute a few markers
                 $out = $t['search'];
-                $tmpPid = ($conf['PIDsearch'] ?? $GLOBALS['TSFE']->id);
+                $tmpPid = ($conf['PIDsearch'] ?? RequestApi::getPageId());
                 $addQueryString = [];
                 $this->getSearchParams($addQueryString);
 
@@ -1321,7 +1323,7 @@ class tx_ttproducts_list_view
                 if ($allowedItems || $allowedItems == '0') {
                     $allowedItemArray = [];
                     $tempArray = GeneralUtility::trimExplode(',', $allowedItems);
-                    $allowedItemArray = $GLOBALS['TYPO3_DB']->cleanIntArray($tempArray);
+                    $allowedItemArray = Db::cleanIntArray($tempArray);
                     $selectConf['uidInList'] = implode(',', $allowedItemArray);
                 }
 
@@ -1619,7 +1621,7 @@ class tx_ttproducts_list_view
                         case 'LISTAFFORDABLE':
                             if ($feUserId) {
                                 $whereProducts = ' AND ' . $productAlias . '.creditpoints<=' .
-                                $GLOBALS['TYPO3_DB']->fullQuoteStr($feUserRecord['tt_products_creditpoints'], $tablename);
+                                Db::quote($feUserRecord['tt_products_creditpoints'], $tablename);
                             }
                             break;
                         case 'LISTVIEWEDITEMS':
@@ -1675,7 +1677,7 @@ class tx_ttproducts_list_view
                         is_array($filterConf['regexp.']['field.'])
                     ) {
                         foreach ($filterConf['regexp.']['field.'] as $field => $value) {
-                            $selectConf['where'] .= ' AND ' . $field . ' REGEXP ' . $GLOBALS['TYPO3_DB']->fullQuoteStr(quotemeta($value), $tablename);
+                            $selectConf['where'] .= ' AND ' . $field . ' REGEXP ' . Db::quote(quotemeta($value), $tablename);
                         }
                     }
                     if (
@@ -1686,7 +1688,7 @@ class tx_ttproducts_list_view
                     ) {
                         foreach ($filterConf['where.']['field.'] as $field => $value) {
                             if (strpos($value, (string)$field) === false) {
-                                $selectConf['where'] .= ' AND ' . $field . ' = ' . $GLOBALS['TYPO3_DB']->fullQuoteStr(quotemeta($value), $tablename);
+                                $selectConf['where'] .= ' AND ' . $field . ' = ' . Db::quote(quotemeta($value), $tablename);
                             } else {
                                 $selectConf['where'] .= ' AND ' . $value;
                             }
@@ -1720,8 +1722,8 @@ class tx_ttproducts_list_view
                     false,
                     $collateConf
                 );
-                $row = $GLOBALS['TYPO3_DB']->sql_fetch_row($res);
-                $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                $row = $res->fetchNumeric();
+                $res->free();
                 $productsCount = (is_array($row) ? $row['0'] : 0);
 
                 $browserConf = $this->getBrowserConf($tableConfArray[$funcTablename]); // needed for the replacement of the method pi_linkTP_keepPIvars by BrowserUtility::linkTPKeepCtrlVars and the page browser
@@ -1759,7 +1761,7 @@ class tx_ttproducts_list_view
 
                 if (!empty($selectConf['orderBy'])) {
                     $selectConf['orderBy'] =
-                        $GLOBALS['TYPO3_DB']->stripOrderBy($selectConf['orderBy']);
+                        Db::stripOrderBy($selectConf['orderBy']);
                 }
 
                 if (isset($tableConfArray[$funcTablename]['groupBy'])) {
@@ -1768,7 +1770,7 @@ class tx_ttproducts_list_view
                     $selectConf['groupBy'] = $itemTable->getTableObj()->transformOrderby($selectConf['groupBy']);
 
                     if ($selectConf['groupBy']) {
-                        $selectConf['groupBy'] = $GLOBALS['TYPO3_DB']->stripGroupBy($selectConf['groupBy']);
+                        $selectConf['groupBy'] = Db::stripGroupBy($selectConf['groupBy']);
                     }
                 }
 
@@ -1811,7 +1813,7 @@ class tx_ttproducts_list_view
                     $categorySorting = 'sorting';
                 }
 
-                while ($iCount < $limit && ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res))) {
+                while ($iCount < $limit && ($row = $res->fetchAssociative())) {
                     $iCount++;
 
                     if (is_array($itemTableLangFields) && count($itemTableLangFields)) {
@@ -1884,12 +1886,12 @@ class tx_ttproducts_list_view
 
                 if (
                     $iCount == $limit &&
-                    ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res))
+                    ($row = $res->fetchAssociative())
                 ) {
                     $more = 1;
                 }
 
-                $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                $res->free();
                 if ($theCode == 'LISTGIFTS') {
                     $markerArray =
                         tx_ttproducts_gifts_div::addGiftMarkers(
@@ -2119,7 +2121,7 @@ class tx_ttproducts_list_view
                                                 $addQueryString,
                                                 1,
                                                 1,
-                                                $GLOBALS['TSFE']->id
+                                                RequestApi::getPageId()
                                             );
                                         $childCatWrap = '<a href="' . $tempUrl . '"' . $css . '> | </a>';
                                         $imageWrap = false;
@@ -2391,7 +2393,7 @@ class tx_ttproducts_list_view
 
                         $addQueryString[$itemTableView->getPivar()] = intval($row['uid']);
                         $piVarCat = $piVars[$categoryPivar] ?? '';
-                        $useBackPid = $useBackPid && ($pid != $GLOBALS['TSFE']->id);
+                        $useBackPid = $useBackPid && ($pid != RequestApi::getPageId());
                         $nextcat = $cat;
 
                         if (
@@ -3173,7 +3175,7 @@ class tx_ttproducts_list_view
                             $categoryMarkerArray,
                             '',
                             $displayCat,
-                            $GLOBALS['TSFE']->id,
+                            RequestApi::getPageId(),
                             $viewCatTagArray,
                             $theCode,
                             $config['limitImage'],

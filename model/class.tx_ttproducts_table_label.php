@@ -26,6 +26,7 @@
 ***************************************************************/
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 /**
  * Part of the tt_products (Shop System) extension.
@@ -71,7 +72,7 @@ class tx_ttproducts_table_label
         if ($className) {
             $model = GeneralUtility::makeInstance($className);
             $row =
-                $GLOBALS['TYPO3_DB']->exec_SELECTgetSingleRow('*', $tablename, 'uid=' . intval($params['row']['uid']));
+                Db::selectSingleRow('*', $tablename, 'uid=' . intval($params['row']['uid']));
             $label = $model->getLabel($row);
         }
 

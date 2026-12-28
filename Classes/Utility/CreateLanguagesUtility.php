@@ -27,6 +27,8 @@ namespace JambageCom\TtProducts\Utility;
 *
 *  This copyright notice MUST APPEAR in all copies of the script!
 ***************************************************************/
+use JambageCom\TtProducts\Database\Db;
+
 /**
  * Part of the tt_products (Shop System) extension.
  *
@@ -61,7 +63,7 @@ class CreateLanguagesUtility
                 $uidNotFoundArray = [];
                 $errorLanguageCodeArray[$table] = [];
 
-                $rowArray = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                $rowArray = Db::selectRows(
                     '*',
                     $table,
                     'pid=' . $pid . ' AND deleted=0'
@@ -88,7 +90,7 @@ class CreateLanguagesUtility
 
                             // determine parentid
                             $foreignRowArray =
-                                $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                                Db::selectRows(
                                     '*',
                                     'tt_products_language',
                                     'prod_uid=' . $row['parentid']
@@ -104,7 +106,7 @@ class CreateLanguagesUtility
                                     $where = 'text_uid=' . $insertArray['text_uid'] . ' AND sys_language_uid=' . $insertArray['sys_language_uid'];
 
                                     $currentRow =
-                                        $GLOBALS['TYPO3_DB']->exec_SELECTgetSingleRow(
+                                        Db::selectSingleRow(
                                             '*',
                                             $languageTable,
                                             $where
@@ -117,20 +119,19 @@ class CreateLanguagesUtility
                                             $updateArray['parenttable'] = $insertArray['parenttable'];
                                             $updateArray['tstamp'] = $insertArray['tstamp'];
                                             $where = 'uid=' . $currentRow['uid'];
-                                            $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                                            Db::update(
                                                 $languageTable,
                                                 $where,
                                                 $updateArray
                                             );
-                                            $error = $GLOBALS['TYPO3_DB']->sql_error();
                                             $updateForeignRow = $currentRow['uid'];
                                         }
                                     } else {
-                                        $GLOBALS['TYPO3_DB']->exec_INSERTquery(
+                                        Db::insert(
                                             $languageTable,
                                             $insertArray
                                         );
-                                        $updateForeignRow = $GLOBALS['TYPO3_DB']->sql_insert_id();
+                                        $updateForeignRow = Db::lastInsertId();
                                     }
 
                                     if ($updateForeignRow) {
@@ -138,7 +139,7 @@ class CreateLanguagesUtility
                                         $updateArray = [];
                                         $updateArray['tstamp'] = $insertArray['tstamp'];
                                         ++$updateArray['text_uid'];
-                                        $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                                        Db::update(
                                             'tt_products_language',
                                             $where,
                                             $updateArray

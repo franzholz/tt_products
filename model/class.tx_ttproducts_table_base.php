@@ -40,13 +40,15 @@ use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\Table\Api\TableDb;
 
 abstract class tx_ttproducts_table_base implements SingletonInterface
 {
     protected $bHasBeenInitialised = false;
     public $conf;
     public $config;
-    public $tableObj;	// object of the type tx_table_db
+    public $tableObj;	// object of the type TableDb
     public $defaultFieldArray = ['uid' => 'uid', 'pid' => 'pid']; // fields which must always be read in
     public $relatedFromTableArray = [];
     public $fieldArray = []; // field replacements
@@ -99,7 +101,7 @@ abstract class tx_ttproducts_table_base implements SingletonInterface
         $this->config = $cnf->getConfig();
         $this->conf = $cnf->getConf();
 
-        $this->tableObj = GeneralUtility::makeInstance('tx_table_db');
+        $this->tableObj = GeneralUtility::makeInstance(TableDb::class);
         $this->insertKey = 0;
 
         $this->setFuncTablename($funcTablename);
@@ -311,7 +313,7 @@ abstract class tx_ttproducts_table_base implements SingletonInterface
             if ($res !== false) {
                 $rc = [];
 
-                while ($dbRow = $GLOBALS['TYPO3_DB']->sql_fetch_row($res)) {
+                while ($dbRow = $res->fetchNumeric()) {
                     $row = [];
                     foreach ($dbRow as $index => $value) {
                         $field = '';
@@ -353,7 +355,7 @@ abstract class tx_ttproducts_table_base implements SingletonInterface
                     }
                 }
 
-                $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                $res->free();
                 if (
                     MathUtility::canBeInterpretedAsInteger($uid)
                 ) {

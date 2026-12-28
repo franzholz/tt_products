@@ -37,11 +37,12 @@
  */
 use JambageCom\Div2007\Utility\CompatibilityUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_country extends tx_ttproducts_table_base
 {
     public $dataArray; // array of read in contents
-    public $table;	// object of the type tx_table_db
+    public $table;	// object of the type TableDb
     public $marker = 'STATICCOUNTRIES';
 
     /**
@@ -91,7 +92,7 @@ class tx_ttproducts_country extends tx_ttproducts_table_base
             $pageRepository = CompatibilityUtility::getPageRepository();
 
             if (!empty($country_code)) {
-                $whereString = 'cn_iso_3 = ' . $GLOBALS['TYPO3_DB']->fullQuoteStr($country_code, $this->getTableObj()->name);
+                $whereString = 'cn_iso_3 = ' . Db::quote($country_code, $this->getTableObj()->name);
             } else {
                 $whereString = '1=1';
             }
@@ -105,17 +106,17 @@ class tx_ttproducts_country extends tx_ttproducts_table_base
 
             $res = $this->getTableObj()->exec_SELECTquery($fields, $whereString);
             if ($country_code) {
-                $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
+                $row = $res->fetchAssociative();
                 $rc = $row;
                 if ($row) {
                     $this->dataArray[$row['cn_iso_3']] = $row;
                 }
             } else {
-                while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+                while ($row = $res->fetchAssociative()) {
                     $rc[] = $this->dataArray[$row['uid']] = $row;
                 }
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res->free();
         }
 
         return $rc;

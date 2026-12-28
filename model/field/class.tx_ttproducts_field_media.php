@@ -39,6 +39,7 @@ use JambageCom\Div2007\Utility\TableUtility;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_field_media extends tx_ttproducts_field_base
 {
@@ -94,7 +95,7 @@ class tx_ttproducts_field_media extends tx_ttproducts_field_base
                     $where_clause = 'uid_foreign IN (' . implode(',', $uidArray) . ') AND tablenames="' . $theTablename . '" AND fieldname="' . $imageField . '"';
                     $where_clause .= TableUtility::enableFields('sys_file_reference');
                     $sysfileRowArray =
-                        $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                        Db::selectRows(
                             '*',
                             'sys_file_reference',
                             $where_clause,
@@ -117,7 +118,7 @@ class tx_ttproducts_field_media extends tx_ttproducts_field_base
                     $where_clause = 'uid_foreign=' . intval($imageRow['uid']) . ' AND tablenames="' . $theTablename . '" AND fieldname="' . $imageField . '"';
                     $where_clause .= TableUtility::enableFields('sys_file_reference');
                     $sysfileRowArray =
-                        $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                        Db::selectRows(
                             '*',
                             'sys_file_reference',
                             $where_clause,

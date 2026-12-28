@@ -38,6 +38,8 @@
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_page extends tx_ttproducts_category_base
 {
@@ -131,7 +133,7 @@ class tx_ttproducts_page extends tx_ttproducts_category_base
         $rowArray = $this->noteArray[$uid];
         $rcArray = [];
         if (!is_array($rowArray) && $uid) {
-            $rowArray = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows('*', 'tt_products_products_note_pages_mm', 'uid_local = ' . intval($uid), '', 'sorting');
+            $rowArray = Db::selectRows('*', 'tt_products_products_note_pages_mm', 'uid_local = ' . intval($uid), '', 'sorting');
             $this->noteArray[$uid] = $rowArray;
         }
         foreach ($rowArray as $k => $row) {
@@ -278,7 +280,7 @@ class tx_ttproducts_page extends tx_ttproducts_category_base
             if (MathUtility::canBeInterpretedAsInteger($conf) && $conf > 0) {
                 $result = $conf;
             } else {
-                $result = (!empty($rootRow['uid']) ? $rootRow['uid'] : $GLOBALS['TSFE']->id);
+                $result = (!empty($rootRow['uid']) ? $rootRow['uid'] : RequestApi::getPageId());
                 $result = intval($result);
             }
         }

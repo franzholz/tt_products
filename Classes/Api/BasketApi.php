@@ -43,6 +43,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
 use JambageCom\TtProducts\SessionHandler\SessionHandler;
+use JambageCom\TtProducts\Database\Db;
 
 class BasketApi implements SingletonInterface
 {
@@ -255,7 +256,7 @@ class BasketApi implements SingletonInterface
             $pageRepository->enableFields($funcTablename);
 
             $rows =
-            $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+            Db::selectRows(
                 '*',
                 'tt_products',
                 $where
@@ -543,7 +544,7 @@ class BasketApi implements SingletonInterface
             $row['basketmaxquantity'] > 0 &&
             $quantity > $row['basketmaxquantity']
         ) {
-            $basketmaxrowquantity = MathUtility::convertToPositiveInteger($row['basketmaxquantity']);
+            $basketmaxrowquantity = max(0, (int)$row['basketmaxquantity']);
             $count = MathUtility::forceIntegerInRange($quantity, 0, (int) $basketmaxrowquantity, 0);
             $quantity = $count; // reduce the quantitiy to the product's maximum allowed quantity
         }

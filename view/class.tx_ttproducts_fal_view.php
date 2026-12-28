@@ -44,6 +44,7 @@ use TYPO3\CMS\Core\Utility\PathUtility;
 use JambageCom\Div2007\Utility\FrontendUtility;
 
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Api\RequestApi;
 
 
 class tx_ttproducts_fal_view extends tx_ttproducts_article_base_view
@@ -171,7 +172,7 @@ class tx_ttproducts_fal_view extends tx_ttproducts_article_base_view
             $paramArray[$postVar . '[fal]'] = intval($row['uid']);
             $url = FrontendUtility::getTypoLink_URL(
                 $cObj,
-                $GLOBALS['TSFE']->id,
+                RequestApi::getPageId(),
                 $paramArray
             );
 
@@ -189,7 +190,7 @@ class tx_ttproducts_fal_view extends tx_ttproducts_article_base_view
             $downloadImageFile = PathUtility::getAbsoluteWebPath(ExtensionManagementUtility::extPath(TT_PRODUCTS_EXT) . 'Resources/Public/Icons/system-extension-download.png');
 
             $content .= '<a href="' . htmlspecialchars($url) . '" title="' .
-                $GLOBALS['TSFE']->sL(DIV2007_LANGUAGE_PATH . 'locallang_common.xlf:download') . ' ' . $filename . '">' . $filename . '<img src="' . $downloadImageFile . '"></a>';
+                RequestApi::translate(DIV2007_LANGUAGE_PATH . 'locallang_common.xlf:download') . ' ' . $filename . '">' . $filename . '<img src="' . $downloadImageFile . '"></a>';
 
             $markerArray['###' . $markerLink . '###'] = $content;
         }

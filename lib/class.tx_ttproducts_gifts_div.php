@@ -40,6 +40,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\TtProducts\Api\BasketApi;
 use JambageCom\TtProducts\Api\VariantApi;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_gifts_div
 {
@@ -137,8 +138,8 @@ class tx_ttproducts_gifts_div
             ];
             // Saving the gifts order record
 
-            $GLOBALS['TYPO3_DB']->exec_INSERTquery('tt_products_gifts', $insertFields);
-            $newId = $GLOBALS['TYPO3_DB']->sql_insert_id();
+            Db::insert('tt_products_gifts', $insertFields);
+            $newId = Db::lastInsertId();
             $insertFields = [];
             $insertFields['uid_local'] = $newId;
             $variantFields = $variantApi->getFieldArray();
@@ -151,16 +152,16 @@ class tx_ttproducts_gifts_div
                     $query = 'uid_product=\'' . intval($productid) . '\'';
                     foreach ($variantFields as $k => $field) {
                         if ($row[$field]) {
-                            $query .= ' AND ' . $field . '=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($row[$field], 'tt_products_articles');
+                            $query .= ' AND ' . $field . '=' . Db::quote($row[$field], 'tt_products_articles');
                         }
                     }
-                    $articleRes = $GLOBALS['TYPO3_DB']->exec_SELECTquery('uid', 'tt_products_articles', $query);
+                    $articleRes = Db::select('uid', 'tt_products_articles', $query);
 
-                    if ($articleRow = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($articleRes)) {
+                    if ($articleRow = $articleRes->fetchAssociative()) {
                         $insertFields['uid_foreign'] = $articleRow['uid'];
                         $insertFields['count'] = $count;
                         // Saving the gifts mm order record
-                        $GLOBALS['TYPO3_DB']->exec_INSERTquery('tt_products_gifts_articles_mm', $insertFields);
+                        Db::insert('tt_products_gifts_articles_mm', $insertFields);
                     }
                 }
             }

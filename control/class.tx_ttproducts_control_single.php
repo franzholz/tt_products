@@ -41,6 +41,8 @@ use TYPO3\CMS\Core\SingletonInterface;
  */
 
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_control_single implements SingletonInterface
 {
@@ -65,8 +67,8 @@ class tx_ttproducts_control_single implements SingletonInterface
                 $mmTablename = 'sys_products_fe_users_mm_visited_products';
 
                 if ($uid && in_array($mmTablename, $triggerConf)) {	// check if this trigger has been activated
-                    $where = 'uid_local=' . intval($GLOBALS['TSFE']->fe_user->user['uid']) . ' AND uid_foreign=' . intval($uid);
-                    $mmArray = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows('*', $mmTablename, $where, '', 'tstamp', '1');
+                    $where = 'uid_local=' . intval(RequestApi::getFeUserRecord()['uid']) . ' AND uid_foreign=' . intval($uid);
+                    $mmArray = Db::selectRows('*', $mmTablename, $where, '', 'tstamp', '1');
                     $time = time();
 
                     if ($mmArray) {
@@ -74,15 +76,15 @@ class tx_ttproducts_control_single implements SingletonInterface
                         $updateFields['uid_foreign'] = $uid;
                         $updateFields['tstamp'] = $time;
                         ++$updateFields['qty'];
-                        $GLOBALS['TYPO3_DB']->exec_UPDATEquery($mmTablename, $where, $updateFields);
+                        Db::update($mmTablename, $where, $updateFields);
                     } else {
                         $insertFields = [
                             'tstamp' => $time,
-                            'uid_local' => intval($GLOBALS['TSFE']->fe_user->user['uid']),
+                            'uid_local' => intval(RequestApi::getFeUserRecord()['uid']),
                             'uid_foreign' => $uid,
                             'qty' => 1,
                         ];
-                        $GLOBALS['TYPO3_DB']->exec_INSERTquery($mmTablename, $insertFields);
+                        Db::insert($mmTablename, $insertFields);
                     }
                 }
             }
@@ -91,21 +93,21 @@ class tx_ttproducts_control_single implements SingletonInterface
 
             if ($uid && in_array($tablename, $triggerConf)) {	// check if this trigger has been activated
                 $where = 'uid=' . intval($uid);
-                $rowArray = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows('*', $tablename, $where, '', 'tstamp', '1');
+                $rowArray = Db::selectRows('*', $tablename, $where, '', 'tstamp', '1');
                 $time = time();
                 if ($rowArray) {
                     $updateFields = $rowArray['0'];
                     $updateFields['tstamp'] = $time;
                     ++$updateFields['qty'];
-                    $GLOBALS['TYPO3_DB']->exec_UPDATEquery($tablename, $where, $updateFields);
+                    Db::update($tablename, $where, $updateFields);
                 } else {
                     $insertFields = [
-                        'pid' => $GLOBALS['TSFE']->id,
+                        'pid' => RequestApi::getPageId(),
                         'tstamp' => $time,
                         'uid' => $uid,
                         'qty' => 1,
                     ];
-                    $GLOBALS['TYPO3_DB']->exec_INSERTquery($tablename, $insertFields);
+                    Db::insert($tablename, $insertFields);
                 }
             }
         }

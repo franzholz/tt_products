@@ -27,6 +27,12 @@
 			<trans-unit id="no_alternative_product" resname="no_alternative_product">
 				<source>No product in alternative language has been found for these uid: %s</source>
 			</trans-unit>
+			<trans-unit id="warning" resname="warning">
+				<source>Make a backup of your database before you continue! The texts of the products will be created in the alternative languages.</source>
+			</trans-unit>
+			<trans-unit id="finished" resname="finished">
+				<source>The creation of the records has been finished.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

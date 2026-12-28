@@ -24,19 +24,18 @@
     "GPL-2.0-or-later"
   ],
   "require": {
-    "typo3/cms-core": "^12.4",
-    "typo3/cms-filelist": "^12.4",
-    "jambagecom/div2007": "^2.3.7",
-    "jambagecom/table": "^0.13",
-    "jambagecom/tsparser": "^0.13",
-    "friendsoftypo3/typo3db-legacy": "^1"
+    "php": "^8.2",
+    "typo3/cms-core": "^13.4 || ^14.3",
+    "typo3/cms-filelist": "^13.4 || ^14.3",
+    "jambagecom/div2007": "^2.4.11",
+    "jambagecom/table": "^1.0.1",
+    "jambagecom/tsparser": "^1.0"
   },
   "suggest": {
-    "friendsoftypo3/func": "^9.0",
     "jambagecom/addons-em": "^0.9",
     "jambagecom/taxajax": "^1.4",
     "jambagecom/static-info-tables-taxes": "^0.7",
-    "sjbr/static-info-tables": "^12"
+    "sjbr/static-info-tables": "^13 || ^14"
   },
   "autoload": {
     "psr-4": {
@@ -54,6 +53,9 @@
       "pi_int",
       "pi_search",
       "view"
+    ],
+    "files": [
+      "Resources/Private/Php/UpgradeWizardAliases.php"
     ]
   },
   "replace": {
@@ -62,9 +64,9 @@
   "extra": {
     "typo3/cms": {
       "extension-key": "tt_products",
-      "version": "2.16.12",
+      "version": "2.17.0",
       "Package": {
-          "providesPackages": {}
+        "providesPackages": {}
       }
     }
   }

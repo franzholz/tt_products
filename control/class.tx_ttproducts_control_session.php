@@ -53,7 +53,7 @@ class tx_ttproducts_control_session
     public static function readSession($key)
     {
         $result = [];
-        $data = $GLOBALS['TSFE']->fe_user->getKey('ses', $key);
+        $data = RequestApi::getSessionData($key);
         if (!empty($data)) {
             $result = $data;
         }
@@ -69,10 +69,10 @@ class tx_ttproducts_control_session
 
         if (
             !$GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][TT_PRODUCTS_EXT]['checkCookies'] ||
-            $GLOBALS['TSFE']->fe_user->isCookieSet()
+            RequestApi::isSessionCookieSet()
         ) {
-            $GLOBALS['TSFE']->fe_user->setKey('ses', $key, $value);
-            $GLOBALS['TSFE']->fe_user->storeSessionData();  // The basket shall not get lost when coming back from external scripts
+            // The basket shall not get lost when coming back from external scripts
+            RequestApi::setSessionData($key, $value);
         }
     }
 

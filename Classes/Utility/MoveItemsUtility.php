@@ -27,6 +27,8 @@ namespace JambageCom\TtProducts\Utility;
 *
 *  This copyright notice MUST APPEAR in all copies of the script!
 ***************************************************************/
+use JambageCom\TtProducts\Database\Db;
+
 /**
  * Part of the tt_products (Shop System) extension.
  *
@@ -57,8 +59,7 @@ class MoveItemsUtility
             $tableArray = ['tt_products', 'tt_products_articles'];
 
             foreach ($tableArray as $table) {
-                $GLOBALS['TYPO3_DB']->exec_UPDATEquery($table, 'pid=' . intval($currId) . ' AND tstamp<' . $tstamplimit, $fieldsArray);
-                $count = $GLOBALS['TYPO3_DB']->sql_affected_rows();
+                $count = Db::update($table, 'pid=' . intval($currId) . ' AND tstamp<' . $tstamplimit, $fieldsArray);
                 if ($count) {
                     $infoArray['rows'][$table] = $count;
                 }

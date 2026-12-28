@@ -37,11 +37,12 @@
  */
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_article extends tx_ttproducts_article_base
 {
     public $fields = [];
-    public $tt_products; // element of class tx_table_db to get the parent product
+    public $tt_products; // element of class TableDb to get the parent product
     public $marker = 'ARTICLE';
     public $type = 'article';
     public $tableArray;
@@ -95,14 +96,14 @@ class tx_ttproducts_article extends tx_ttproducts_article_base
         }
         $res = $this->getTableObj()->exec_SELECTquery('*', $finalWhere, '', $finalOrderBy, '', $fromJoin);
 
-        while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+        while ($row = $res->fetchAssociative()) {
             $uid = intval($row['uid']);
             // 			$this->getTableObj()->substituteMarkerArray($row, $variantFieldArray);
             $this->dataArray[$uid] = $row;	// remember for later queries
             $uidArray[] = $uid;
             $rowArray[] = $row;
         }
-        $GLOBALS['TYPO3_DB']->sql_free_result($res);
+        $res->free();
 
         return $rowArray;
     }

@@ -38,6 +38,7 @@
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_pi_search
 {
@@ -60,7 +61,7 @@ class tx_ttproducts_pi_search
         if (!empty($conf['templateFile'])) {
             $content = $pibaseObj->main($content, $conf);
         } else {
-            $errorText = $GLOBALS['TSFE']->sL(
+            $errorText = RequestApi::translate(
                 'LLL:EXT:' . TT_PRODUCTS_EXT . $languageSubpath . 'PiSearch/locallang.xlf:no_template'
             );
 

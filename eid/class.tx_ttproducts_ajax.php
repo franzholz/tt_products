@@ -41,6 +41,7 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\Div2007\Utility\FrontendUtility;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_ajax implements SingletonInterface
 {
@@ -132,7 +133,7 @@ class tx_ttproducts_ajax implements SingletonInterface
         $target = '';
         $reqURI = FrontendUtility::getTypoLink_URL(
             $cObj,
-            $GLOBALS['TSFE']->id,
+            RequestApi::getPageId(),
             $queryString,
             $target,
             $linkConf

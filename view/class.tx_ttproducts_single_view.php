@@ -51,6 +51,8 @@ use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\VariantApi;
 use JambageCom\TtProducts\View\RelatedList;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_single_view implements SingletonInterface
 {
@@ -345,7 +347,7 @@ class tx_ttproducts_single_view implements SingletonInterface
                     $excludeList .= ($excludeList != '' ? ',' : '') . $prefixId . '[' . $categoryPivar . ']';
                 }
             }
-            $pidMemo = ($this->conf['PIDmemo'] ?: $GLOBALS['TSFE']->id);
+            $pidMemo = ($this->conf['PIDmemo'] ?: RequestApi::getPageId());
 
             tx_ttproducts_control_memo::getWrappedSubpartArray(
                 $wrappedSubpartArray,
@@ -442,7 +444,7 @@ class tx_ttproducts_single_view implements SingletonInterface
             } elseif (!empty($this->conf['clickIntoBasket']) && ($basketPID || $backPID)) {
                 $pid = ($basketPID ?: $backPID);
             } else {
-                $pid = $GLOBALS['TSFE']->id;
+                $pid = RequestApi::getPageId();
                 $bNeedSingleParams = true;
             }
 
@@ -598,7 +600,7 @@ class tx_ttproducts_single_view implements SingletonInterface
                     }
 
                     if (isset($currentCatArray) && is_array($currentCatArray)) {
-                        $inArray = $GLOBALS['TYPO3_DB']->fullQuoteArray($currentCatArray, 'tt_products');
+                        $inArray = Db::quoteArray($currentCatArray, 'tt_products');
                         $inCat = implode(',', $inArray);
                         $catMMTable = $viewCatTable->getMMTablename();
 
@@ -653,7 +655,7 @@ class tx_ttproducts_single_view implements SingletonInterface
 
                     if (
                         (
-                            $linkPid == $GLOBALS['TSFE']->id
+                            $linkPid == RequestApi::getPageId()
                             //                              !$useBackPid
                         ) &&
                         (
@@ -1119,12 +1121,12 @@ class tx_ttproducts_single_view implements SingletonInterface
                 if ($this->conf['orderByItemNumberSg']) {
                     $itemnumberField = $itemTableArray[$this->type]->fieldArray['itemnumber'];
                     $queryPrevPrefix = $itemnumberField . ' < ' .
-                        $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                        Db::quote(
                             $origRow[$itemnumberField],
                             $tablename
                         );
                     $queryNextPrefix = $itemnumberField . ' > ' .
-                        $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                        Db::quote(
                             $origRow[$itemnumberField],
                             $tablename
                         );
@@ -1164,7 +1166,7 @@ class tx_ttproducts_single_view implements SingletonInterface
                                 $orderByField = trim(str_ireplace('DESC', '', $orderByField));
                                 $comparatorPrev = ($bIsDesc ? '>' : '<');
                                 $comparatorNext = ($bIsDesc ? '<' : '>');
-                                $comparand = $GLOBALS['TYPO3_DB']->fullQuoteStr($origRow[$orderByField], $tablename);
+                                $comparand = Db::quote($origRow[$orderByField], $tablename);
 
                                 $newPrevPrevix = $orderByField . ' ' . $comparatorPrev . ' ' . $comparand;
                                 $newNextPrevix = $orderByField . ' ' . $comparatorNext . ' ' . $comparand;
@@ -1211,7 +1213,7 @@ class tx_ttproducts_single_view implements SingletonInterface
                     ) {
                         foreach ($itemTableConf[$this->type]['filter.']['field.'] as $field => $value) {
                             $whereFilter .= ' AND ' . $field . ' REGEXP ' .
-                                $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                                Db::quote(
                                     quotemeta($value),
                                     $itemTableArray[$this->type]->getTableObj()->name
                                 );
@@ -1239,12 +1241,12 @@ class tx_ttproducts_single_view implements SingletonInterface
                         '*',
                         $queryprev,
                         '',
-                        $GLOBALS['TYPO3_DB']->stripOrderBy($prevOrderby),
+                        Db::stripOrderBy($prevOrderby),
                         '1',
                         $categoryJoin
                     );
 
-                if ($rowprev = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($resprev)) {
+                if ($rowprev = $resprev->fetchAssociative()) {
                     $addQueryString = [];
                     $addQueryString[$this->type] = $rowprev['uid'];
 
@@ -1255,7 +1257,7 @@ class tx_ttproducts_single_view implements SingletonInterface
                     }
                     $prevUrl = FrontendUtility::getTypoLink_URL(
                         $cObj,
-                        $GLOBALS['TSFE']->id,
+                        RequestApi::getPageId(),
                         $urlObj->getLinkParams(
                             $excludeList,
                             $addQueryString,
@@ -1277,21 +1279,21 @@ class tx_ttproducts_single_view implements SingletonInterface
                 } else {
                     $subpartArray['###LINK_PREV_SINGLE###'] = '';
                 }
-                $GLOBALS['TYPO3_DB']->sql_free_result($resprev);
+                $resprev->free();
                 $querynext = $queryNextPrefix . $whereCat . $wherePid . $wherestock . $itemTableArray[$this->type]->getTableObj()->enableFields();
-                // $resnext = $GLOBALS['TYPO3_DB']->exec_SELECTquery('*', 'tt_products', $querynext, $nextOrderby);
+                // $resnext = Db::select('*', 'tt_products', $querynext, $nextOrderby);
                 $resnext =
                     $itemTableArray[$this->type]->getTableObj()->exec_SELECTquery(
                         '*',
                         $querynext,
                         '',
-                        $GLOBALS['TYPO3_DB']->stripOrderBy($nextOrderby),
+                        Db::stripOrderBy($nextOrderby),
                         '1',
                         $categoryJoin
                     );
 
                 // TODO: remove the SQL queries if not LINK_NEXT markers are in the template subpart
-                if ($rownext = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($resnext)) {
+                if ($rownext = $resnext->fetchAssociative()) {
                     $addQueryString = [];
                     $addQueryString[$this->type] = $rownext['uid'];
                     if ($useBackPid) {
@@ -1301,7 +1303,7 @@ class tx_ttproducts_single_view implements SingletonInterface
                     }
                     $nextUrl = FrontendUtility::getTypoLink_URL(
                         $cObj,
-                        $GLOBALS['TSFE']->id,
+                        RequestApi::getPageId(),
                         $urlObj->getLinkParams(
                             $excludeList,
                             $addQueryString,
@@ -1322,7 +1324,7 @@ class tx_ttproducts_single_view implements SingletonInterface
                 } else {
                     $subpartArray['###LINK_NEXT_SINGLE###'] = '';
                 }
-                $GLOBALS['TYPO3_DB']->sql_free_result($resnext);
+                $resnext->free();
 
                 if ($this->type == 'product') {
                     $variantApi->removeEmptyMarkerSubpartArray(
@@ -1445,13 +1447,13 @@ class tx_ttproducts_single_view implements SingletonInterface
                     $parent = $row['pid'];
                     do {
                         $res_parent =
-                            $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                            Db::select(
                                 'uid,pid,title',
                                 'pages',
                                 'uid=' . $parent . ' AND hidden=0 AND deleted=0'
                             );
-                        $row_parent = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res_parent);
-                        $GLOBALS['TYPO3_DB']->sql_free_result($res_parent);
+                        $row_parent = $res_parent->fetchAssociative();
+                        $res_parent->free();
                         $parent = $row_parent['pid'];
                         $rootlineArray[] = $row_parent['title'];
                         $breadcrumbArray[] = FrontendUtility::getTypoLink(

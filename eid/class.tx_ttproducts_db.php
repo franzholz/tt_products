@@ -57,6 +57,7 @@ use JambageCom\TtProducts\Model\Field\FieldInterface;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\ControlApi;
 use JambageCom\TtProducts\Controller\Base\Creator;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_db implements SingletonInterface
 {
@@ -775,7 +776,7 @@ class tx_ttproducts_db implements SingletonInterface
             $data['content'] != ''
         ) {
             $contentRow =
-                $GLOBALS['TYPO3_DB']->exec_SELECTgetSingleRow(
+                Db::selectSingleRow(
                     '*',
                     'tt_content',
                     'uid = ' . intval($data['content'])

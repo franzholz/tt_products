@@ -45,6 +45,7 @@ use JambageCom\Div2007\Utility\FrontendUtility;
 use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\VariantApi;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_download_view extends tx_ttproducts_article_base_view
 {
@@ -288,25 +289,25 @@ class tx_ttproducts_download_view extends tx_ttproducts_article_base_view
 
                                 $url = FrontendUtility::getTypoLink_URL(
                                     $cObj,
-                                    $GLOBALS['TSFE']->id,
+                                    RequestApi::getPageId(),
                                     $paramArray
                                 );
                                 $foldername = basename($file);
 
                                 $content .= '<a href="' . htmlspecialchars($url) . '" title="' .
-                                    $GLOBALS['TSFE']->sL(DIV2007_LANGUAGE_PATH . 'locallang_common.xlf:download') . ' ' . $foldername . '">' .
+                                    RequestApi::translate(DIV2007_LANGUAGE_PATH . 'locallang_common.xlf:download') . ' ' . $foldername . '">' .
                                 $foldername . '<img src="' . $downloadImageFile . '"></a>';
                             } else {
                                 $paramArray[$postVar . '[fal]'] = $k;
                                 $url = FrontendUtility::getTypoLink_URL(
                                     $cObj,
-                                    $GLOBALS['TSFE']->id,
+                                    RequestApi::getPageId(),
                                     $paramArray
                                 );
                                 $filename = basename($file);
 
                                 $content .= '<a href="' . htmlspecialchars($url) . '" title="' .
-                                    $GLOBALS['TSFE']->sL(DIV2007_LANGUAGE_PATH . 'locallang_common.xlf:download') . ' ' . $filename . '">' . $filename . '<img src="' . $downloadImageFile . '"></a>';
+                                    RequestApi::translate(DIV2007_LANGUAGE_PATH . 'locallang_common.xlf:download') . ' ' . $filename . '">' . $filename . '<img src="' . $downloadImageFile . '"></a>';
                             }
                         }
                     }

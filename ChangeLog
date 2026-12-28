@@ -1,3 +1,14 @@
+2026-12-19  Franz Holzinger  <franz@ttproducts.de>
+    * Version 2.17.0: support of TYPO3 13.4 and TYPO3 14. TYPO3 12 is not supported anymore.
+    * The extension typo3db_legacy is not required anymore. All database access uses Doctrine DBAL (class JambageCom\TtProducts\Database\Db).
+    * The plugins are registered as content elements (CType tt_products_plugin, tt_products_pi_int, tt_products_pi_search; the names are the same as in tt_products 3.6) instead of list_type. Run the upgrade wizard "Migrate the plugins from list_type to CType" in TYPO3 13.4 before the update to TYPO3 14.
+    * $GLOBALS['TSFE'] is replaced by the class RequestApi.
+    * The former sub modules of web_func are now the backend module "Shop System Tools" below the module Web.
+    * The hooks contentPostProc and felogin login_confirmed are replaced by PSR-14 event listeners.
+    * Upgrade wizards use the namespace TYPO3\CMS\Core\Upgrades and attributes.
+    * The extensions table (>= 1.0.1), tsparser (>= 1.0) and div2007 (>= 2.4.11) are required.
+    * Remove the duplicate method processMemo in class tx_ttproducts_ts.
+
 2026-07-22 Franz Holzinger  <franz@ttproducts.de>
     * fix bug in xAjax call: use the $request parameter from xajax
 

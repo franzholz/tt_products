@@ -694,7 +694,7 @@ class tx_ttproducts_basket implements SingletonInterface
         $row = $prodTable->get($uid);
 
         if ($row['basketmaxquantity'] > 0 && $quantity > $row['basketmaxquantity']) {
-            $basketmaxquantity = MathUtility::convertToPositiveInteger($row['basketmaxquantity']);
+            $basketmaxquantity = max(0, (int)$row['basketmaxquantity']);
             $count = MathUtility::forceIntegerInRange($quantity, 0, $basketmaxquantity, 0);
             $quantity = $count; // reduce the quantitiy to the product's maximum allowed quantity
         }

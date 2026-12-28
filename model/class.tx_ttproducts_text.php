@@ -37,6 +37,7 @@
  */
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_text extends tx_ttproducts_table_base
 {
@@ -56,7 +57,7 @@ class tx_ttproducts_text extends tx_ttproducts_table_base
         $tagWhere = '';
 
         if (is_array($tagMarkerArray) && count($tagMarkerArray)) {
-            $tagMarkerArray = $GLOBALS['TYPO3_DB']->fullQuoteArray(
+            $tagMarkerArray = Db::quoteArray(
                 $tagMarkerArray,
                 $this->getTableObj()->getName()
             );
@@ -64,7 +65,7 @@ class tx_ttproducts_text extends tx_ttproducts_table_base
             $tagWhere = ' AND marker IN (' . $tags . ')';
         }
 
-        $where_clause = 'parentid = ' . intval($uid) . ' AND parenttable=' . $GLOBALS['TYPO3_DB']->fullQuoteStr(
+        $where_clause = 'parentid = ' . intval($uid) . ' AND parenttable=' . Db::quote(
             $parenttable,
             $this->getTableObj()->getName()
         ) .

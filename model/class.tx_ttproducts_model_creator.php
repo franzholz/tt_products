@@ -43,6 +43,7 @@ use JambageCom\TtProducts\Api\PaymentShippingHandling;
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_model_creator implements SingletonInterface
 {
@@ -77,7 +78,7 @@ class tx_ttproducts_model_creator implements SingletonInterface
             if ($UIDstore) {
                 $where_clause = 'uid = ' . $UIDstore . TableUtility::enableFields('fe_users');
                 $storeRecord =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTgetSingleRow(
+                    Db::selectSingleRow(
                         '*',
                         'fe_users',
                         $where_clause

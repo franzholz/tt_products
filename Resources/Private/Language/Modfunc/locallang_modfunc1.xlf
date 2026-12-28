@@ -30,6 +30,12 @@
             <trans-unit id="nothing" resname="nothing">
                 <source>Nothing has been done. Fill in all form fields correctly!</source>
             </trans-unit>
+			<trans-unit id="warning" resname="warning">
+				<source>Make a backup of your database before you continue! All products and articles of this page which are older than the given age are moved to the destination page.</source>
+			</trans-unit>
+			<trans-unit id="finished" resname="finished">
+				<source>The items have been processed.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

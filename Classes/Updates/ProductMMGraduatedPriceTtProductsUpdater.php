@@ -20,13 +20,14 @@ namespace JambageCom\TtProducts\Updates;
 use JambageCom\TtProducts\Api\UpgradeApi;
 use Symfony\Component\Console\Output\OutputInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Install\Service\UpgradeWizardsService;
-use TYPO3\CMS\Install\Updates\ChattyInterface;
-use TYPO3\CMS\Install\Updates\ConfirmableInterface;
-use TYPO3\CMS\Install\Updates\Confirmation;
-use TYPO3\CMS\Install\Updates\DatabaseUpdatedPrerequisite;
-use TYPO3\CMS\Install\Updates\UpgradeWizardInterface;
+use TYPO3\CMS\Core\Upgrades\ChattyInterface;
+use TYPO3\CMS\Core\Upgrades\ConfirmableInterface;
+use TYPO3\CMS\Core\Upgrades\Confirmation;
+use TYPO3\CMS\Core\Upgrades\DatabaseUpdatedPrerequisite;
+use TYPO3\CMS\Core\Upgrades\UpgradeWizardInterface;
 
+#[\TYPO3\CMS\Core\Attribute\UpgradeWizard('productMMGraduatedPriceTtProducts')] // TYPO3 14
+#[\TYPO3\CMS\Install\Attribute\UpgradeWizard('productMMGraduatedPriceTtProducts')] // TYPO3 13
 class ProductMMGraduatedPriceTtProductsUpdater implements UpgradeWizardInterface, ConfirmableInterface, ChattyInterface
 {
     public const TABLE = 'tt_products_mm_graduated_price';
@@ -176,12 +177,4 @@ class ProductMMGraduatedPriceTtProductsUpdater implements UpgradeWizardInterface
         ];
     }
 
-    /**
-     * Marks some wizard as being "seen" so that it will not be shown again.
-     */
-    //     protected function markWizardAsDone() {
-    //         $service = GeneralUtility::makeInstance(UpgradeWizardsService::class);
-    //
-    //         $service->markWizardAsDone($this->getIdentifier());
-    //     }
 }

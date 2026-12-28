@@ -40,10 +40,11 @@ use TYPO3\CMS\Core\Utility\MathUtility;
 
 use JambageCom\TtProducts\Api\PriceApi;
 use JambageCom\TtProducts\Api\VariantApi;
+use JambageCom\TtProducts\Database\Db;
 
 abstract class tx_ttproducts_article_base extends tx_ttproducts_table_base
 {
-    public $table;	 // object of the type tx_table_db
+    public $table;	 // object of the type TableDb
     public $conf;
     public $config;
 
@@ -117,8 +118,9 @@ abstract class tx_ttproducts_article_base extends tx_ttproducts_table_base
         if (is_array($this->getTableObj()->tableFieldArray[$instockField])) {
             $uid = intval($uid);
             $fieldsArray = [];
-            $fieldsArray[$instockField] = $instockField . '-' . $count;
-            $res = $GLOBALS['TYPO3_DB']->exec_UPDATEquery($this->getTableObj()->name, 'uid=\'' . $uid . '\'', $fieldsArray, $instockField);
+            $fieldsArray[$instockField] = $instockField . '-' . intval($count);
+            // the value is an SQL expression and must not be bound as a string
+            Db::update($this->getTableObj()->name, 'uid=\'' . $uid . '\'', $fieldsArray, [$instockField]);
         }
     }
 
@@ -194,16 +196,16 @@ abstract class tx_ttproducts_article_base extends tx_ttproducts_table_base
         $where = ($where ?: '1=1 ') . $this->getTableObj()->enableFields();
 
         // Fetching the products
-        $res = $this->getTableObj()->exec_SELECTquery('*', $where, '', $GLOBALS['TYPO3_DB']->stripOrderBy($orderBy));
+        $res = $this->getTableObj()->exec_SELECTquery('*', $where, '', Db::stripOrderBy($orderBy));
         $translateFields = $cnf->getTranslationFields($tableconf);
 
-        while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+        while ($row = $res->fetchAssociative()) {
             foreach ($translateFields as $field => $transfield) {
                 $row[$field] = $row[$transfield];
             }
             $rc[$row['uid']] = $this->dataArray[$row['uid']] = $row;
         }
-        $GLOBALS['TYPO3_DB']->sql_free_result($res);
+        $res->free();
 
         return $rc;
     }

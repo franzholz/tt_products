@@ -39,6 +39,8 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\TtProducts\Api\BasketApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_account extends tx_ttproducts_table_base
 {
@@ -98,7 +100,7 @@ class tx_ttproducts_account extends tx_ttproducts_table_base
                 $acArray = [];
             }
             $acArray['ac_uid'] = $this->create($acArray['ac_uid'], $this->acArray);
-            $GLOBALS['TSFE']->fe_user->setKey('ses', 'ac', $acArray);
+            RequestApi::setSessionData('ac', $acArray, false);
             if ($this->useAsterisk) {
                 if (
                     $this->sepa
@@ -131,7 +133,7 @@ class tx_ttproducts_account extends tx_ttproducts_table_base
         $newId = 0;
         $pid = intval($this->conf['PID_sys_products_orders']);
         if (!$pid) {
-            $pid = intval($GLOBALS['TSFE']->id);
+            $pid = intval(RequestApi::getPageId());
         }
 
         $accountField = 'iban';
@@ -144,7 +146,7 @@ class tx_ttproducts_account extends tx_ttproducts_table_base
         if (
             !empty($acArray['owner_name']) &&
             $acArray[$accountField] &&
-            $GLOBALS['TSFE']->sys_page->getPage_noCheck($pid)
+            RequestApi::getPageRepository()->getPage_noCheck($pid)
         ) {
             $time = time();
             $newFields = [
@@ -160,11 +162,11 @@ class tx_ttproducts_account extends tx_ttproducts_table_base
             }
 
             if ($uid) {
-                $GLOBALS['TYPO3_DB']->exec_UPDATEquery($this->tablename, 'uid=' . $uid, $newFields);
+                Db::update($this->tablename, 'uid=' . $uid, $newFields);
                 $newId = $uid;
             } else {
-                $GLOBALS['TYPO3_DB']->exec_INSERTquery($this->tablename, $newFields);
-                $newId = $GLOBALS['TYPO3_DB']->sql_insert_id();
+                Db::insert($this->tablename, $newFields);
+                $newId = Db::lastInsertId();
             }
         }
 
@@ -202,9 +204,9 @@ class tx_ttproducts_account extends tx_ttproducts_table_base
             if ($tablename == '') {
                 $tablename = 'sys_products_accounts';
             }
-            $res = $GLOBALS['TYPO3_DB']->exec_SELECTquery($fields, $tablename, $where);
-            $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res = Db::select($fields, $tablename, $where);
+            $row = $res->fetchAssociative();
+            $res->free();
             if ($row) {
                 $result = $row;
             }

@@ -42,11 +42,9 @@ use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
-use TYPO3\CMS\Frontend\Controller\TypoScriptFrontendController;
 
 use JambageCom\Div2007\Api\Frontend;
 use JambageCom\Div2007\Api\StaticInfoTablesApi;
-use JambageCom\Div2007\Api\OldStaticInfoTablesApi;
 use JambageCom\Div2007\Security\TransmissionSecurity;
 
 
@@ -86,10 +84,7 @@ class tx_ttproducts_control_basket
         if (!static::$bHasBeenInitialised) {
             static::setRecs($recs);
 
-            if (
-                isset($GLOBALS['TSFE']) &&
-                $GLOBALS['TSFE'] instanceof TypoScriptFrontendController
-            ) {
+            if (RequestApi::getRequest() !== null) {
                 $baketExt = $basketApi->readBasketExt();
                 $basketApi->setBasketExt($baketExt);
                 $feUserRecord = CustomerApi::getFeUserRecord();

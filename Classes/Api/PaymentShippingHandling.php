@@ -51,6 +51,7 @@ use JambageCom\Div2007\Utility\ExtensionUtility;
 use JambageCom\Div2007\Utility\FrontendUtility;
 
 use JambageCom\Transactor\Api\Start;
+use JambageCom\TtProducts\Api\RequestApi;
 
 
 class PaymentShippingHandling
@@ -467,7 +468,7 @@ class PaymentShippingHandling
         $tablesObj = GeneralUtility::makeInstance('tx_ttproducts_tables');
         $active = $basketExtra[$pskey] ?? '';
         $activeArray = is_array($active) ? $active : (empty($active) ? [] : [$active]);
-        $bUseXHTML = !empty($GLOBALS['TSFE']->config['config']['xhtmlDoctype']);
+        $bUseXHTML = !empty(RequestApi::getConfigValue('xhtmlDoctype'));
         $selectedText = ($bUseXHTML ? 'selected="selected"' : 'selected');
         $type = 0;
         $wrap = '';
@@ -1948,10 +1949,10 @@ class PaymentShippingHandling
                 ) {
                     if (
                         CompatibilityUtility::isLoggedIn() &&
-                        is_array($GLOBALS['TSFE']->fe_user->user)
+                        is_array(RequestApi::getFeUserRecord())
                     ) {
                         $paymentField = $tablesObj->get('fe_users')->getFieldName('payment');
-                        $paymentMethod = $GLOBALS['TSFE']->fe_user->user[$paymentField];
+                        $paymentMethod = RequestApi::getFeUserRecord()[$paymentField];
                         $conf['payment.'][$confKey . '.']['title'] = $paymentMethod;
                     } else {
                         unset($conf['payment.'][$confKey . '.']);
@@ -1959,7 +1960,7 @@ class PaymentShippingHandling
                 }
                 if (
                     !empty($val['visibleForGroupID']) &&
-                    (!$tablesObj->get('fe_users')->isUserInGroup($GLOBALS['TSFE']->fe_user->user, $val['visibleForGroupID']))) {
+                    (!$tablesObj->get('fe_users')->isUserInGroup(RequestApi::getFeUserRecord(), $val['visibleForGroupID']))) {
                     unset($conf['payment.'][$confKey . '.']);
                     }
                     // 				}

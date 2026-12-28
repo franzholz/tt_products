@@ -7,8 +7,7 @@ mod.wizards {
                     title = LLL:EXT:tt_products/Resources/Private/Language/locallang.xlf:plugins_title
                     description = LLL:EXT:tt_products/Resources/Private/Language/locallang.xlf:plugins_description
                     tt_content_defValues {
-                        CType = list
-                        list_type = 5
+                        CType = tt_products_plugin
                     }
                 }
             }

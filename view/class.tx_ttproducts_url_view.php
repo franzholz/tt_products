@@ -41,6 +41,7 @@ use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use JambageCom\Div2007\Utility\FrontendUtility;
 
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_url_view implements SingletonInterface
 {
@@ -110,7 +111,7 @@ class tx_ttproducts_url_view implements SingletonInterface
             ];
 
         foreach ($commandArray as $command) {
-            $pidBasket = (!empty($this->conf['PID' . $command]) ? $this->conf['PID' . $command] : $GLOBALS['TSFE']->id);
+            $pidBasket = (!empty($this->conf['PID' . $command]) ? $this->conf['PID' . $command] : RequestApi::getPageId());
             $pageLink = FrontendUtility::getTypoLink_URL(
                 $cObj,
                 $pidBasket,
@@ -148,15 +149,15 @@ class tx_ttproducts_url_view implements SingletonInterface
         // disable caching as soon as someone enters products into the basket, enters user data etc.
         // $addQueryString['no_cache'] = 1;
         // Add's URL-markers to the $markerArray and returns it
-        $basketPid = ($this->conf['PIDbasket'] ?? $GLOBALS['TSFE']->id);
-        $formUrlPid = ($pidNext ?: $GLOBALS['TSFE']->id);
+        $basketPid = ($this->conf['PIDbasket'] ?? RequestApi::getPageId());
+        $formUrlPid = ($pidNext ?: RequestApi::getPageId());
         $singleExcludeList = $this->getSingleExcludeList($excludeList);
 
-        $useBackPid = ($useBackPid && $pidNext && $pidNext != $GLOBALS['TSFE']->id);
+        $useBackPid = ($useBackPid && $pidNext && $pidNext != RequestApi::getPageId());
 
         $urlExcludeList = $excludeList;
         if (
-            $formUrlPid != $GLOBALS['TSFE']->id &&
+            $formUrlPid != RequestApi::getPageId() &&
             $bExcludeSingleVar
         ) {
             $urlExcludeList = $singleExcludeList;
@@ -168,7 +169,7 @@ class tx_ttproducts_url_view implements SingletonInterface
                     'excludeList' => $urlExcludeList,
                 ],
             'FORM_URL_CURRENT' => [
-                    'pid' => $GLOBALS['TSFE']->id,
+                    'pid' => RequestApi::getPageId(),
                     'excludeList' => $excludeList,
                 ],
         ];
@@ -323,7 +324,7 @@ class tx_ttproducts_url_view implements SingletonInterface
         $queryString = [];
         if ($useBackPid) {
             if (!$backPid) {
-                $backPid = $GLOBALS['TSFE']->id;
+                $backPid = RequestApi::getPageId();
             }
 
             if (

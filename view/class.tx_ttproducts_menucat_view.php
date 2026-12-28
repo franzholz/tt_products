@@ -39,6 +39,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\TtProducts\Api\ControlApi;
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_menucat_view extends tx_ttproducts_catlist_view_base
 {
@@ -216,7 +217,7 @@ class tx_ttproducts_menucat_view extends tx_ttproducts_catlist_view_base
                     $linkConf = [];
                     $linkConf['parameter'] = $pid;
                     $linkConf['additionalParams'] = GeneralUtility::implodeArrayForUrl('', $urlParameters);
-                    $linkConf['ATagParams'] = $GLOBALS['TSFE']->config['config']['ATagParams'] ?? '';
+                    $linkConf['ATagParams'] = RequestApi::getConfigValue('ATagParams') ?? '';
                     $theLinkWrap = $pibaseObj->getContentObjectRenderer()->typolink('|', $linkConf);
                     $tagArray = $markerObj->getAllMarkers($theLinkWrap);
                     $linkMarkerArray = [];

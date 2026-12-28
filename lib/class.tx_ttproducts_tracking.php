@@ -51,6 +51,9 @@ use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\PaymentApi;
 use JambageCom\TtProducts\Api\PaymentShippingHandling;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
+use TYPO3\CMS\Core\Page\PageRenderer;
 
 
 class tx_ttproducts_tracking implements SingletonInterface
@@ -193,7 +196,7 @@ class tx_ttproducts_tracking implements SingletonInterface
     ) {
         $local_cObj = GeneralUtility::makeInstance(ContentObjectRenderer::class);
         $templateService = GeneralUtility::makeInstance(MarkerBasedTemplateService::class);
-        $bUseXHTML = !empty($GLOBALS['TSFE']->config['config']['xhtmlDoctype']);
+        $bUseXHTML = !empty(RequestApi::getConfigValue('xhtmlDoctype'));
         $tablesObj = GeneralUtility::makeInstance('tx_ttproducts_tables');
         $orderObj = $tablesObj->get('sys_products_orders');
         $markerObj = GeneralUtility::makeInstance('tx_ttproducts_marker');
@@ -232,7 +235,7 @@ class tx_ttproducts_tracking implements SingletonInterface
 
             $statusCodeArray = $this->getStatusCodeArray();
             $pageTitle = $orderRow['uid'] . ' (' . $orderRow['bill_no'] . '): ' . $orderRow['name'] . '-' . $orderRow['zip'] . '-' . $orderRow['city'] . '-' . $orderRow['country'];
-            $GLOBALS['TSFE']->page['title'] = $pageTitle;
+            GeneralUtility::makeInstance(PageRenderer::class)->setTitle($pageTitle);
 
             // Initialize update of status...
             $fieldsArray = [];
@@ -383,8 +386,8 @@ class tx_ttproducts_tracking implements SingletonInterface
                     if ($val >= 60 && $val < 69) { //  60 -69 are special messages
                         $templateMarker = 'TRACKING_EMAIL_GIFTNOTIFY_TEMPLATE';
                         $query = 'ordernumber=\'' . intval($orderRow['uid']) . '\'';
-                        $giftRes = $GLOBALS['TYPO3_DB']->exec_SELECTquery('*', 'tt_products_gifts', $query);
-                        while ($giftRow = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($giftRes)) {
+                        $giftRes = Db::select('*', 'tt_products_gifts', $query);
+                        while ($giftRow = $giftRes->fetchAssociative()) {
                             $recipient = $giftRow['deliveryemail'] . ',' . $giftRow['personemail'];
                             tx_ttproducts_email_div::sendGiftEmail(
                                 $this->conf,
@@ -396,7 +399,7 @@ class tx_ttproducts_tracking implements SingletonInterface
                                 $this->conf['orderEmail_htmlmail']
                             );
                         }
-                        $GLOBALS['TYPO3_DB']->sql_free_result($giftRes);
+                        $giftRes->free();
 
                         if (!$update) {
                             $status_log[] = $status_log_element;
@@ -417,7 +420,7 @@ class tx_ttproducts_tracking implements SingletonInterface
                 }
                 if (count($fieldsArray)) {
                     $fieldsArray['tstamp'] = time();
-                    $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                    Db::update(
                         'sys_products_orders',
                         'uid=' . intval($orderRow['uid']),
                         $fieldsArray
@@ -563,7 +566,7 @@ class tx_ttproducts_tracking implements SingletonInterface
             $enableFields = TableUtility::enableFields('sys_products_orders');
 
             // Get unprocessed orders.
-            $res = $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+            $res = Db::select(
                 $fields,
                 'sys_products_orders',
                 $where . $enableFields,
@@ -574,7 +577,7 @@ class tx_ttproducts_tracking implements SingletonInterface
             $valueArray = [];
             $keyMarkerArray = [];
 
-            while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+            while ($row = $res->fetchAssociative()) {
                 $tmpStatuslog = unserialize($row['status_log']);
                 $classPrefix = str_replace('_', '-', $parameterApi->getPrefixId());
                 $this->searchOrderStatus($tmpStatuslog, $tmpPaid, $tmpClosed);
@@ -650,7 +653,7 @@ class tx_ttproducts_tracking implements SingletonInterface
                     $keyMarkerArray[$row['tracking_code']] = $fieldMarkerArray;
                 }
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res->free();
 
             if (!$oldMode) {
                 if ($bInverseHistory) {

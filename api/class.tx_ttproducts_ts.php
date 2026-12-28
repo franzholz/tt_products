@@ -43,6 +43,7 @@ use JambageCom\Div2007\Utility\FlexformUtility;
 
 use JambageCom\TtProducts\Api\CustomerApi;
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_ts implements SingletonInterface
 {
@@ -53,7 +54,7 @@ class tx_ttproducts_ts implements SingletonInterface
         $enableFields = TableUtility::enableFields('pages');
         $where = 'pid = ' . $uid . $enableFields;
 
-        $rows = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows('uid', 'pages', $where);
+        $rows = Db::selectRows('uid', 'pages', $where);
         $childs = [];
 
         if (isset($rows) && is_array($rows) && count($rows)) {
@@ -91,7 +92,7 @@ class tx_ttproducts_ts implements SingletonInterface
             $pids = implode(',', $allChilds);
             $enableFields = TableUtility::enableFields('tt_products');
             $where = 'pid IN (' . $pids . ')' . $enableFields;
-            $rows = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows('uid', 'tt_products', $where);
+            $rows = Db::selectRows('uid', 'tt_products', $where);
             $result = false;
 
             if (isset($rows) && is_array($rows)) {
@@ -108,7 +109,7 @@ class tx_ttproducts_ts implements SingletonInterface
         $enableFields = TableUtility::enableFields('tt_content');
         $where = 'pid = ' . $uid . $enableFields;
 
-        $rows = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows('uid,CType,list_type,pi_flexform', 'tt_content', $where);
+        $rows = Db::selectRows('uid,CType,pi_flexform', 'tt_content', $where);
 
         if (isset($rows) && is_array($rows) && count($rows)) {
             $count = 0;
@@ -118,8 +119,7 @@ class tx_ttproducts_ts implements SingletonInterface
 
             foreach ($rows as $row) {
                 if (
-                    $row['CType'] == 'list' &&
-                    $row['list_type'] == '5' &&
+                    $row['CType'] == 'tt_products_plugin' &&
                     !empty($row['pi_flexform'])
                 ) {
                     $flexformArray = GeneralUtility::xml2array($row['pi_flexform']);
@@ -183,17 +183,6 @@ class tx_ttproducts_ts implements SingletonInterface
 
         return $I;
     }
-
-    public function processMemo(): void
-    {
-        $funcTablename = 'tt_products';
-        $conf = $GLOBALS['TYPO3_REQUEST']->getAttribute('frontend.typoscript')->getSetupArray()['plugin.'][TT_PRODUCTS_EXT . '.'] ?? null;
-        $parameterApi = GeneralUtility::makeInstance(ParameterApi::class);
-        $piVars = $parameterApi->getParameterMerged('tt_products');
-
-        tx_ttproducts_control_memo::process($funcTablename, $piVars, $conf);
-    }
-
 
     public function processMemo(): void
     {

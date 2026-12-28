@@ -40,10 +40,12 @@ use JambageCom\Div2007\Utility\TableUtility;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_category extends tx_ttproducts_category_base
 {
-    public $tt_products_email;	// object of the type tx_table_db
+    public $tt_products_email;	// object of the type TableDb
     public $tableconf;
     protected $tableAlias = 'cat';
 
@@ -99,7 +101,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                 }
             }
 
-            //		if ($GLOBALS['TSFE']->config['config']['sys_language_uid'] &&
+            //		if (RequestApi::getConfigValue('sys_language_uid') &&
             //				(!$this->catconf['language.'] ||
             //				!$this->catconf['language.']['type'])) {
 
@@ -197,10 +199,10 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                                 '*',
                                 $where,
                                 '',
-                                $GLOBALS['TYPO3_DB']->stripOrderBy($orderBy)
+                                Db::stripOrderBy($orderBy)
                             );
-                        $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
-                        $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                        $row = $res->fetchAssociative();
+                        $res->free();
                         if ($row) {
                             $rc[$parent] = $row;
                         }
@@ -283,10 +285,10 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                         '*',
                         $where,
                         '',
-                        $GLOBALS['TYPO3_DB']->stripOrderBy($orderBy)
+                        Db::stripOrderBy($orderBy)
                     );
 
-                    while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+                    while ($row = $res->fetchAssociative()) {
                         if (
                             is_array($tableObj->langArray) &&
                             !empty($tableObj->langArray[$row[$labelFieldname]])
@@ -303,7 +305,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                             $bUseReference = true;
                         }
                     }
-                    $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                    $res->free();
                 }
             }
         }
@@ -338,10 +340,10 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
             $tableObj = $this->getTableObj();
 
             $where = '1=1 ' . $tableObj->enableFields();
-            $where .= ' AND title=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($title, $tableObj->name);
+            $where .= ' AND title=' . Db::quote($title, $tableObj->name);
             $res = $tableObj->exec_SELECTquery('*', $where);
-            $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $row = $res->fetchAssociative();
+            $res->free();
             $rc = $this->titleArray[$title] = $row;
         }
 

@@ -65,6 +65,7 @@ use JambageCom\TtProducts\Api\ActivityApi;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\PaymentGatewayApi;
 use JambageCom\TtProducts\Api\PaymentShippingHandling;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class ActivityController implements SingletonInterface
 {
@@ -327,7 +328,7 @@ class ActivityController implements SingletonInterface
                 if (!$languageKey) {
                     $languageKey = 'missing_' . $check;
                 }
-                $label = $GLOBALS['TSFE']->sL('LLL:EXT:agency/pi/locallang.xml:' . $languageKey);
+                $label = RequestApi::translate('LLL:EXT:agency/pi/locallang.xml:' . $languageKey);
                 $editPID = $GLOBALS['TYPO3_REQUEST']->getAttribute('frontend.typoscript')->getSetupArray()['plugin.'][TT_PRODUCTS_EXT . '.']['editPID'] ?? 0;;
 
                 if ($context->getPropertyFromAspect('frontend.user', 'isLoggedIn') && $editPID) {
@@ -338,7 +339,7 @@ class ActivityController implements SingletonInterface
                     $agencyBackUrl =
                     FrontendUtility::getTypoLink_URL(
                         $cObj,
-                        $GLOBALS['TSFE']->id,
+                        RequestApi::getPageId(),
                         $addParams,
                         '',
                         []
@@ -362,7 +363,7 @@ class ActivityController implements SingletonInterface
                 if (!$languageKey) {
                     $languageKey = 'missing_' . $check;
                 }
-                $label = $GLOBALS['TSFE']->sL('LLL:EXT:sr_feuser_register' . $languageSubpath . 'locallang.xlf:' . $languageKey);
+                $label = RequestApi::translate('LLL:EXT:sr_feuser_register' . $languageSubpath . 'locallang.xlf:' . $languageKey);
                 $editPID = $GLOBALS['TYPO3_REQUEST']->getAttribute('frontend.typoscript')->getSetupArray()['plugin.']['tx_srfeuserregister_pi1.']['editPID'] ?? 0;;
 
                 if ($context->getPropertyFromAspect('frontend.user', 'isLoggedIn') && $editPID) {
@@ -377,7 +378,7 @@ class ActivityController implements SingletonInterface
                     $srfeuserBackUrl =
                     FrontendUtility::getTypoLink_URL(
                         $cObj,
-                        $GLOBALS['TSFE']->id,
+                        RequestApi::getPageId(),
                         $addParams,
                         '',
                         []
@@ -1541,7 +1542,7 @@ class ActivityController implements SingletonInterface
 
                     if (
                         isset($conf['PIDthanks']) &&
-                        ($conf['PIDthanks'] == $GLOBALS['TSFE']->id)
+                        ($conf['PIDthanks'] == RequestApi::getPageId())
                     ) {
                         $tmpl = 'BASKET_ORDERTHANKS_TEMPLATE';
                         $contentTmpThanks = $basketViewObj->getView(

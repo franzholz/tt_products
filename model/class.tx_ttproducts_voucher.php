@@ -44,6 +44,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\TtProducts\SessionHandler\SessionHandler;
 use JambageCom\Voucher\Api\Api;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_voucher extends tx_ttproducts_table_base
 {
@@ -127,9 +128,9 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                                 $newRow['uid_foreign'] = $uid;
                                 $table = 'sys_products_orders_mm_gained_voucher_codes';
 
-                                $GLOBALS['TYPO3_DB']->exec_INSERTquery($table, $newRow);
+                                Db::insert($table, $newRow);
 
-                                $newId = $GLOBALS['TYPO3_DB']->sql_insert_id();
+                                $newId = Db::lastInsertId();
                                 if ($newId) {
                                     $voucherCount++;
                                 } else {
@@ -178,7 +179,7 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
             $where_clause = 'uid_local=' . intval($orderRow['uid']) . ' AND hidden=0 AND deleted=0';
 
             $voucherRelationRows =
-            $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+            Db::selectRows(
                 'uid_local,uid_foreign',
                 $table,
                 $where_clause
@@ -197,7 +198,7 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                     $uidArray[] = $uid;
                     $where_clause = 'uid=' . $uid . ' AND hidden=1';
 
-                    $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                    Db::update(
                         $table,
                         $where_clause,
                         $updateRow
@@ -477,7 +478,7 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                 );
                 $uid_voucher = $row['fe_users_uid'];
                 $whereGeneral = '(fe_users_uid="' . intval($feUserRecord['uid'] ?? 0) . '" OR fe_users_uid=0) ';
-                $whereGeneral .= 'AND code=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($voucherCode, $voucherTable);
+                $whereGeneral .= 'AND code=' . Db::quote($voucherCode, $voucherTable);
             }
 
             if (
@@ -497,7 +498,7 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                     $updateArray['deleted'] = 1;
                 }
 
-                $GLOBALS['TYPO3_DB']->exec_UPDATEquery($voucherTable, $where, $updateArray);
+                Db::update($voucherTable, $where, $updateArray);
             }
         }
     }
@@ -560,7 +561,7 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                 } else {
                     $whereGeneral = '(fe_users_uid=0)';
                 }
-                $whereGeneral .= ' AND ' . $voucherTable . '.tt_products_vouchercode=' . $TYPO3_DB->fullQuoteStr($voucherCode, $voucherTable);
+                $whereGeneral .= ' AND ' . $voucherTable . '.tt_products_vouchercode=' . Db::quote($voucherCode, $voucherTable);
             } else {
                 $voucherfieldArray = ['starttime', 'endtime', 'title', 'code', 'fe_users_uid', 'reusable', 'code', 'usecounter', 'combinable', 'amount', 'amount_type', 'tax'];
                 if (isset($feUserRecord['uid'])) {
@@ -568,13 +569,13 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                 } else {
                     $whereGeneral = '(fe_users_uid=0)';
                 }
-                $whereGeneral .= ' AND code=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($voucherCode, $voucherTable);
+                $whereGeneral .= ' AND code=' . Db::quote($voucherCode, $voucherTable);
             }
             $where = $whereGeneral . $pageRepository->enableFields($voucherTable);
             $fields = implode(',', $voucherfieldArray);
 
-            $res = $GLOBALS['TYPO3_DB']->exec_SELECTquery($fields, $voucherTable, $where);
-            if ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+            $res = Db::select($fields, $voucherTable, $where);
+            if ($row = $res->fetchAssociative()) {
                 if ($voucherTable == 'fe_users') {
                     $uid_voucher = $row['uid'];
                     if (isset($this->conf['voucher.'])) {
@@ -588,7 +589,7 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                     $uid_voucher = $row['fe_users_uid'];
                 }
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res->free();
 
             if (
                 $row &&

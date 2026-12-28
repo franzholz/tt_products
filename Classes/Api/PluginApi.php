@@ -53,6 +53,7 @@ use JambageCom\TtProducts\Api\CustomerApi;
 use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\View\RelatedList;
+use JambageCom\TtProducts\Api\RequestApi;
 
 abstract class RelatedProductsTypes
 {
@@ -297,7 +298,7 @@ class PluginApi
                 $conf['PIDbasket'] && $conf['clickIntoBasket'] ?
                     $conf['PIDbasket'] :
                         (
-                            $backPID ?: $GLOBALS['TSFE']->id
+                            $backPID ?: RequestApi::getPageId()
                         )
             );
 
@@ -394,7 +395,7 @@ class PluginApi
             );
 
         $funcArray = $addListArray[$subtype] ?? [];
-        $pid = $GLOBALS['TSFE']->id;
+        $pid = RequestApi::getPageId();
         $paramUidArray['product'] = $uid;
 
         $relatedItemObj = $itemObj;

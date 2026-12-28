@@ -45,6 +45,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use JambageCom\Div2007\Utility\TableUtility;
 
 use JambageCom\TtProducts\Api\VariantApi;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_download extends tx_ttproducts_article_base
 {
@@ -156,13 +157,13 @@ class tx_ttproducts_download extends tx_ttproducts_article_base
             $orderedFalArray = array_unique($orderedFalArray);
 
             if (!empty($orderedFalArray)) {
-                $orderedFalArray = $GLOBALS['TYPO3_DB']->cleanIntArray($orderedFalArray);
+                $orderedFalArray = Db::cleanIntArray($orderedFalArray);
 
                 $where_clause = 'uid IN (' . implode(',', $orderedFalArray) . ')';
                 $where_clause .= ' AND uid_foreign=' . intval($row['uid']) . ' AND tablenames="tt_products_downloads" AND fieldname="file_uid"';
                 $where_clause .= TableUtility::enableFields('sys_file_reference');
                 $sysfileRowArray =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                    Db::selectRows(
                         '*',
                         'sys_file_reference',
                         $where_clause,
@@ -229,7 +230,7 @@ class tx_ttproducts_download extends tx_ttproducts_article_base
             foreach ($uidArray as $uid) {
                 if (intval($uid) == $uid) {
                     $where_clause = 'uid_local = ' . intval($uid);
-                    $rowArray = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows('*', $mmTable, $where_clause);
+                    $rowArray = Db::selectRows('*', $mmTable, $where_clause);
 
                     if (isset($rowArray) && is_array($rowArray)) {
                         foreach ($rowArray as $row) {
@@ -256,7 +257,7 @@ class tx_ttproducts_download extends tx_ttproducts_article_base
             }
 
             $tagMarkerArray = $newTagMarkerArray;
-            $tagMarkerArray = $GLOBALS['TYPO3_DB']->fullQuoteArray(
+            $tagMarkerArray = Db::quoteArray(
                 $tagMarkerArray,
                 $this->getTableObj()->getName()
             );

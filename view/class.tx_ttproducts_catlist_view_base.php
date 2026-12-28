@@ -43,6 +43,7 @@ use JambageCom\Div2007\Base\BrowserBase;
 
 use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
+use JambageCom\TtProducts\Database\Db;
 
 abstract class tx_ttproducts_catlist_view_base implements SingletonInterface
 {
@@ -408,7 +409,7 @@ abstract class tx_ttproducts_catlist_view_base implements SingletonInterface
                 $latest
             );
         }
-        $orderBy = $GLOBALS['TYPO3_DB']->stripOrderBy($tableConf['orderBy'] ?? '');
+        $orderBy = Db::stripOrderBy($tableConf['orderBy'] ?? '');
         $cnf = GeneralUtility::makeInstance('tx_ttproducts_config');
 
         if (empty($error_code) && $t['listFrameWork'] && is_object($categoryTable)) {

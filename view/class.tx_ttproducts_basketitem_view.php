@@ -37,7 +37,6 @@
  */
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Frontend\Resource\FilePathSanitizer;
 
 use JambageCom\Div2007\Utility\FrontendUtility;
 
@@ -46,6 +45,8 @@ use JambageCom\TtProducts\Api\EditVariantApi;
 use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\VariantApi;
+use JambageCom\TtProducts\Api\RequestApi;
+use JambageCom\TtProducts\Api\FileApi;
 
 
 class tx_ttproducts_basketitem_view implements SingletonInterface
@@ -139,7 +140,7 @@ class tx_ttproducts_basketitem_view implements SingletonInterface
 
         $addQueryString = [];
         $uid = $row['uid'];
-        $pid = $GLOBALS['TSFE']->id;
+        $pid = RequestApi::getPageId();
         $cmdArray = tx_ttproducts_control_basket::getCmdArray();
         $css_current = '';
 
@@ -236,7 +237,7 @@ class tx_ttproducts_basketitem_view implements SingletonInterface
         $selectableArray = $variantApi->getSelectableArray();
         $basketExt = $basketApi->getBasketExt();
 
-        $bUseXHTML = empty($GLOBALS['TSFE']->config['config']['xhtmlDoctype']);
+        $bUseXHTML = empty(RequestApi::getConfigValue('xhtmlDoctype'));
         $imageObj = GeneralUtility::makeInstance('tx_ttproducts_field_image_view');
         $variantSeparator = $variantApi->getSplitSeparator();
 
@@ -398,8 +399,7 @@ class tx_ttproducts_basketitem_view implements SingletonInterface
 
         $fileName = $conf['basketPic'];
         $basketFile = '';
-        $sanitizer = GeneralUtility::makeInstance(FilePathSanitizer::class);
-        $basketFile = $sanitizer->sanitize($fileName);
+        $basketFile = FileApi::sanitize($fileName);
 
         $markerArray['###IMAGE_BASKET_SRC###'] = $basketFile;
         $fileresource = FrontendUtility::fileResource($basketFile);

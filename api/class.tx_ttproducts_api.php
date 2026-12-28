@@ -51,6 +51,8 @@ use JambageCom\Div2007\Utility\MailUtility;
 use JambageCom\Div2007\Utility\ObsoleteUtility;
 
 use JambageCom\TtProducts\Api\CustomerApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_api
 {
@@ -300,15 +302,15 @@ class tx_ttproducts_api
         $infoArray = $infoObj->getInfoArray();
         $apostrophe = $conf['orderEmail_apostrophe'];
 
-        $pid = ($conf['PIDuserFolder'] ?? ($conf['PIDbasket'] ?? $GLOBALS['TSFE']->id));
+        $pid = ($conf['PIDuserFolder'] ?? ($conf['PIDbasket'] ?? RequestApi::getPageId()));
         $pid = intval($pid);
         $username = strtolower(trim($infoArray['billing']['email']));
         $rowArray =
-            $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+            Db::selectRows(
                 'uid,username',
                 'fe_users',
                 'username=' .
-                    $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                    Db::quote(
                         $username,
                         'fe_users'
                     ) . ' AND pid=' . $pid . ' AND deleted=0'
@@ -362,7 +364,7 @@ class tx_ttproducts_api
                 $insertFields['date_of_birth'] = strtotime($date);
             }
 
-            $res = $GLOBALS['TYPO3_DB']->exec_INSERTquery('fe_users', $insertFields);
+            $res = Db::insert('fe_users', $insertFields);
             // send new user mail
             if (!empty($infoArray['billing']['email'])) {
                 $empty = '';
@@ -416,18 +418,18 @@ class tx_ttproducts_api
                 }
             }
 
-            $res = $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+            $res = Db::select(
                 'uid',
                 'fe_users',
-                'username=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($username, 'fe_users') .
+                'username=' . Db::quote($username, 'fe_users') .
                     ' AND pid=' . $pid . ' AND deleted=0'
             );
 
-            while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+            while ($row = $res->fetchAssociative()) {
                 $result = intval($row['uid']);
                 break;
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res->free();
         }
 
         return $result;
@@ -459,7 +461,7 @@ class tx_ttproducts_api
         $orderPrefix
     ) {
         $newNumber = 1;
-        $rows = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+        $rows = Db::selectRows(
             'uid,bill_no',
             'sys_products_orders',
             'bill_no > \'\'',
@@ -613,8 +615,8 @@ class tx_ttproducts_api
                 );
         }
 
-        if ($GLOBALS['TSFE']->absRefPrefix == '') {
-            $absRefPrefix = GeneralUtility::getIndpEnv('TYPO3_SITE_URL');
+        if (RequestApi::getConfigValue('absRefPrefix') == '') {
+            $absRefPrefix = RequestApi::getSiteUrl();
             $markerArray['"index.php'] = '"' . $absRefPrefix . 'index.php';
         }
 
@@ -697,7 +699,7 @@ class tx_ttproducts_api
             $pid = intval($conf['PIDGiftsTable']);
 
             if (!$pid) {
-                $pid = intval($GLOBALS['TSFE']->id);
+                $pid = intval(RequestApi::getPageId());
             }
 
             $rc = tx_ttproducts_gifts_div::saveOrderRecord(
@@ -835,12 +837,12 @@ class tx_ttproducts_api
                             $where_clause =
                                 $toConfig['foreign_table'] . '.' .
                                     $toConfig['foreign_field'] . '=' .
-                                    $GLOBALS['TYPO3_DB']->fullQuoteStr(
-                                        $GLOBALS['TSFE']->fe_user->user[$toConfig['field']],
+                                    Db::quote(
+                                        RequestApi::getFeUserRecord()[$toConfig['field']],
                                         $toConfig['foreign_table']
                                     );
                             $recordArray =
-                                $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                                Db::selectRows(
                                     $toConfig['foreign_email_field'],
                                     $toConfig['foreign_table'],
                                     $where_clause

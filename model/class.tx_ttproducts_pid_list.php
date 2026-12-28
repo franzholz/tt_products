@@ -41,6 +41,7 @@ use TYPO3\CMS\Core\Http\ApplicationType;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 use JambageCom\Div2007\Utility\FrontendUtility;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_pid_list
 {
@@ -139,7 +140,7 @@ class tx_ttproducts_pid_list
         }
 
         if (!$pid_list && !$this->allPages) {
-            $pid_list = $GLOBALS['TSFE']->id ?? 0;
+            $pid_list = RequestApi::getPageId() ?? 0;
         }
 
         if ($recursive && !$this->allPages) {

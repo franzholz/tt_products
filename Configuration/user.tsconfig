@@ -1,0 +1,7 @@
+# Open the edit form again after saving a new record
+options.saveDocNew.tt_products=1
+options.saveDocNew.tt_products_language=1
+options.saveDocNew.tt_products_cat=1
+options.saveDocNew.tt_products_cat_language=1
+options.saveDocNew.tt_products_articles=1
+options.saveDocNew.tt_products_articles_language=1

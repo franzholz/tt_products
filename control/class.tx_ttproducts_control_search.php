@@ -44,9 +44,9 @@ use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\PluginApi;
 use TYPO3\CMS\Core\Service\MarkerBasedTemplateService;
 use TYPO3\CMS\Core\SingletonInterface;
-use TYPO3\CMS\Core\TypoScript\Parser\TypoScriptParser;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Frontend\Resource\FilePathSanitizer;
+use JambageCom\TtProducts\Api\TypoScriptApi;
+use JambageCom\TtProducts\Api\FileApi;
 
 class tx_ttproducts_control_search implements SingletonInterface, tx_ttproducts_field_int
 {
@@ -67,15 +67,8 @@ class tx_ttproducts_control_search implements SingletonInterface, tx_ttproducts_
         $flexformArray = PluginApi::getFlexform();
         $flexformTyposcript = FlexformUtility::get($flexformArray, 'myTS');
         if ($flexformTyposcript) {
-            $tsparser = GeneralUtility::makeInstance(
-                TypoScriptParser::class
-            );
-            // Copy conf into existing setup
-            $tsparser->setup = $conf;
-            // Parse the new Typoscript
-            $tsparser->parse($flexformTyposcript);
-            // Copy the resulting setup back into conf
-            $conf = $tsparser->setup;
+            // Parse the new Typoscript and merge it into the existing conf
+            $conf = TypoScriptApi::mergeSetup($conf, $flexformTyposcript);
         }
         $this->conf = $conf;
         $this->config = $config;

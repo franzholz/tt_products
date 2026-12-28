@@ -44,6 +44,7 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\PathUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_marker implements SingletonInterface
 {
@@ -151,7 +152,7 @@ class tx_ttproducts_marker implements SingletonInterface
     {
         $cObj = GeneralUtility::makeInstance(ContentObjectRenderer::class);
         $markerArray = [];
-        $language = $GLOBALS['TSFE']->config['config']['language'] ?? '';
+        $language = RequestApi::getConfigValue('language') ?? '';
         if ($language == '') {
             $language = 'default';
         }
@@ -184,10 +185,10 @@ class tx_ttproducts_marker implements SingletonInterface
         }
         $markerArray['###SHOPADMIN_EMAIL###'] = $conf['orderEmail_from'] ?? 'undefined';
         $markerArray['###LANG###'] = '';
-        $markerArray['###LANGUAGE###'] = $GLOBALS['TSFE']->config['config']['language'] ?? '';
-        $markerArray['###LOCALE_ALL###'] = $GLOBALS['TSFE']->config['config']['locale_all'] ?? '';
+        $markerArray['###LANGUAGE###'] = RequestApi::getConfigValue('language') ?? '';
+        $markerArray['###LOCALE_ALL###'] = RequestApi::getConfigValue('locale_all') ?? '';
 
-        $backPID = ($backPID ?: $conf['PIDlistDisplay'] ?? ($GLOBALS['TSFE']->id ?? 0));
+        $backPID = ($backPID ?: $conf['PIDlistDisplay'] ?? (RequestApi::getPageId() ?? 0));
         $markerArray['###BACK_PID###'] = $backPID;
 
         // Call all addGlobalMarkers hooks at the end of this method

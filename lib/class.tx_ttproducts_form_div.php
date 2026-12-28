@@ -37,6 +37,7 @@
  */
 use TYPO3\CMS\Core\Service\MarkerBasedTemplateService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_form_div
 {
@@ -57,7 +58,7 @@ class tx_ttproducts_form_div
     ) {
         $result = false;
         $templateService = GeneralUtility::makeInstance(MarkerBasedTemplateService::class);
-        $useXHTML = !empty($GLOBALS['TSFE']->config['config']['xhtmlDoctype']);
+        $useXHTML = !empty(RequestApi::getConfigValue('xhtmlDoctype'));
         $flags = ENT_QUOTES;
 
         if (is_array($valueArray)) {
@@ -230,7 +231,7 @@ class tx_ttproducts_form_div
 
     protected static function getAttributeString($mainAttributeArray)
     {
-        $useXHTML = !empty($GLOBALS['TSFE']->config['config']['xhtmlDoctype']);
+        $useXHTML = !empty(RequestApi::getConfigValue('xhtmlDoctype'));
         $resultArray = [];
 
         if (is_array($mainAttributeArray) && count($mainAttributeArray)) {
@@ -259,7 +260,7 @@ class tx_ttproducts_form_div
         $preMainAttributes = '',
         $mainAttributes = ''
     ) {
-        $useXHTML = !empty($GLOBALS['TSFE']->config['config']['xhtmlDoctype']);
+        $useXHTML = !empty(RequestApi::getConfigValue('xhtmlDoctype'));
         $attributeTextArray = [];
         $attributeArray = [];
         $attributeArray['pre'] = $preMainAttributes;

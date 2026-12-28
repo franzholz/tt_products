@@ -2,8 +2,6 @@
 
 defined('TYPO3') || die('Access denied.');
 
-use TYPO3\CMS\Core\Utility\VersionNumberUtility;
-
 call_user_func(function ($extensionKey): void {
     if (!defined('TT_PRODUCTS_EXT')) {
         define('TT_PRODUCTS_EXT', 'tt_products');
@@ -34,6 +32,9 @@ call_user_func(function ($extensionKey): void {
         define('POOL_EXT', 'pool');
     }
 
+    // aliases of the upgrade wizard interfaces for TYPO3 13.4
+    require_once PATH_BE_TTPRODUCTS . 'Resources/Private/Php/UpgradeWizardAliases.php';
+
     // The autoloader does not work in ext_localconf.php and in the folder Configuratin/TCA
     require_once PATH_BE_TTPRODUCTS . 'control/class.tx_ttproducts_control_address.php';
     require_once PATH_BE_TTPRODUCTS . 'Classes/Domain/Model/Dto/EmConfiguration.php';
@@ -51,9 +52,6 @@ call_user_func(function ($extensionKey): void {
     ) {
         $GLOBALS['TYPO3_CONF_VARS']['FE']['taxajax_include'][$extensionKey] = \JambageCom\TtProducts\Controller\TaxajaxController::class . '::processRequest';
     }
-
-    $typo3VersionArray = VersionNumberUtility::convertVersionStringToArray(VersionNumberUtility::getCurrentTypo3Version());
-    $typo3VersionMain = $typo3VersionArray['version_main'];
 
     $extensionConfiguration = [];
     $originalConfiguration = [];
@@ -106,28 +104,6 @@ call_user_func(function ($extensionKey): void {
         }
     }
 
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addUserTSConfig('options.saveDocNew.tt_products=1');
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addUserTSConfig('options.saveDocNew.tt_products_language=1');
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addUserTSConfig('options.saveDocNew.tt_products_cat=1');
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addUserTSConfig('options.saveDocNew.tt_products_cat_language=1');
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addUserTSConfig('options.saveDocNew.tt_products_articles=1');
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addUserTSConfig('options.saveDocNew.tt_products_articles_language=1');
-
-    // replace the output of the former CODE field with the flexform
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['cms/layout/class.tx_cms_layout.php']['list_type_Info'][5][] = 'JambageCom\\TtProducts\\Hooks\\CmsBackend->pmDrawItem';
-
-    // class for displaying the category tree in BE forms.
-    $listType = $extensionKey . '_pi_int';
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['cms/layout/class.tx_cms_layout.php']['list_type_Info'][$listType][] = 'JambageCom\\TtProducts\\Hooks\\CmsBackend->pmDrawItem';
-
-    if (
-        \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::isLoaded('searchbox')) {
-        $listType = $extensionKey . '_pi_search';
-        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['cms/layout/class.tx_cms_layout.php']['list_type_Info'][$listType][] = 'JambageCom\\TtProducts\\Hooks\\CmsBackend->pmDrawItem';
-    }
-
-    // hooks for FE extensions
-    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['felogin']['login_confirmed'][$extensionKey] = 'JambageCom\\TtProducts\\Hooks\\FrontendProcessor->loginConfirmed';
 
     if (\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::isLoaded('patch10011')) {
         $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['patch10011']['includeLibs'][$extensionKey] =
@@ -138,34 +114,46 @@ call_user_func(function ($extensionKey): void {
 
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['transactor']['listener'][$extensionKey] = \JambageCom\TtProducts\Hooks\TransactorListener::class;
 
-    if (
-        isset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][$extensionKey]['hook.']) &&
-        !empty($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][$extensionKey]['hook.']['setPageTitle'])
-    ) {
-        // TYPO3 page title
-        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['tslib/class.tslib_fe.php']['contentPostProc-output'][] = 'JambageCom\\TtProducts\\Hooks\\ContentPostProcessor->setPageTitle';
-
-        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['tslib/class.tslib_fe.php']['contentPostProc-cached'][] = 'JambageCom\\TtProducts\\Hooks\\ContentPostProcessor->setPageTitle';
-    }
-
     $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['tce']['formevals'][\JambageCom\Div2007\Hooks\Evaluation\Double6::class] = '';
 
-    \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addPItoST43($extensionKey, 'pi_int/class.tx_ttproducts_pi_int.php', '_pi_int', 'list_type', 0);
+    // The plugins are content elements of their own (CType). The list_type sub types do not exist anymore in TYPO3 14.
+    // The plugin classes are called by the USER objects of the TypoScript.
+    $contentElementTypoScript = '
+# Setting ' . $extensionKey . ' plugin TypoScript
+plugin.tx_ttproducts_pi_int = USER_INT
+plugin.tx_ttproducts_pi_int.userFunc = tx_ttproducts_pi_int->main
+
+tt_content.tt_products_plugin =< lib.contentElement
+tt_content.tt_products_plugin {
+    templateName = Generic
+    20 =< plugin.tt_products
+}
+
+tt_content.tt_products_pi_int =< lib.contentElement
+tt_content.tt_products_pi_int {
+    templateName = Generic
+    20 =< plugin.tx_ttproducts_pi_int
+}
+';
 
     if (\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::isLoaded('searchbox')) {
-        \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addPItoST43($extensionKey, 'pi_search/class.tx_ttproducts_pi_search.php', '_pi_search', 'list_type', 0);
+        $contentElementTypoScript .= '
+plugin.tx_ttproducts_pi_search = USER_INT
+plugin.tx_ttproducts_pi_search.userFunc = tx_ttproducts_pi_search->main
+
+tt_content.tt_products_pi_search =< lib.contentElement
+tt_content.tt_products_pi_search {
+    templateName = Generic
+    20 =< plugin.tx_ttproducts_pi_search
+}
+';
     }
 
-    // add missing setup for the tt_content "list_type = 5" which is used by tt_products
-    $addLine = 'tt_content.list.20.5 = < plugin.tt_products';
     \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addTypoScript(
         $extensionKey,
         'setup',
-        '
-    # Setting ' . $extensionKey . ' plugin TypoScript
-    ' . $addLine . '
-    ',
-        43
+        $contentElementTypoScript,
+        'defaultContentRendering'
     );
 
     $addressExtKey = '';
@@ -174,18 +162,6 @@ call_user_func(function ($extensionKey): void {
 
     $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][$extensionKey]['addressTable'] = $addressTable;
 
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/install']['update']['productMMArticleTtProducts']
-        = \JambageCom\TtProducts\Updates\ProductMMArticleTtProductsUpdater::class;
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/install']['update']['productMMGraduatedPriceTtProducts']
-        = \JambageCom\TtProducts\Updates\ProductMMGraduatedPriceTtProductsUpdater::class;
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/install']['update']['OrderMMProductTtProducts']
-        = \JambageCom\TtProducts\Updates\OrderMMProductTtProductsUpdater::class;
-
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/install']['update']['productDatasheetTtProducts']
-        = \JambageCom\TtProducts\Updates\ProductDatasheetUpdater::class;
-    $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/install']['update']['productImageTtProducts']
-        = \JambageCom\TtProducts\Updates\ProductImageUpdater::class;
-
     $GLOBALS['TYPO3_CONF_VARS']['LOG']['JambageCom']['TtProducts']['Api']['writerConfiguration'][\TYPO3\CMS\Core\Log\LogLevel::WARNING] = [
         // configuration for WARNING severity, including all
         // levels with higher severity (ERROR, CRITICAL, EMERGENCY)
@@ -193,29 +169,16 @@ call_user_func(function ($extensionKey): void {
         \TYPO3\CMS\Core\Log\Writer\SyslogWriter::class => [],
     ];
 
-    if ($typo3VersionMain >= 13) {
-        $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1613165400] = [
-            'nodeName' => 'orderedProductsElement',
-            'priority' => 40,
-            'class' => \JambageCom\TtProducts\Form\Element\OrderedProductsElement::class,
-        ];
-        $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1613221454] = [
-            'nodeName' => 'orderHtmlElement',
-            'priority' => 40,
-            'class' => \JambageCom\TtProducts\Form\Element\OrderHtmlElement::class,
-        ];
-    } else {
-        $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1613165400] = [
-            'nodeName' => 'orderedProductsElement',
-            'priority' => 40,
-            'class' => \JambageCom\TtProducts\Form\Element\OldOrderedProductsElement::class,
-        ];
-        $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1613221454] = [
-            'nodeName' => 'orderHtmlElement',
-            'priority' => 40,
-            'class' => \JambageCom\TtProducts\Form\Element\OldOrderHtmlElement::class,
-        ];
-    }
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1613165400] = [
+        'nodeName' => 'orderedProductsElement',
+        'priority' => 40,
+        'class' => \JambageCom\TtProducts\Form\Element\OrderedProductsElement::class,
+    ];
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1613221454] = [
+        'nodeName' => 'orderHtmlElement',
+        'priority' => 40,
+        'class' => \JambageCom\TtProducts\Form\Element\OrderHtmlElement::class,
+    ];
     $excludedParameters = [
         'tt_products[sword]',
         'sword',

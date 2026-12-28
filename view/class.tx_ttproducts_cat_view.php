@@ -44,6 +44,8 @@ use JambageCom\Div2007\Utility\FrontendUtility;
 use JambageCom\TtProducts\Api\BasketApi;
 use JambageCom\TtProducts\Api\ParameterApi;
 use JambageCom\TtProducts\Api\FeUserMarkerApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_cat_view implements SingletonInterface
 {
@@ -285,7 +287,7 @@ class tx_ttproducts_cat_view implements SingletonInterface
             $subpartArray = [];
             $markerArray['###FORM_NAME###'] = $forminfoArray['###FORM_NAME###'];
             $addQueryString = [];
-            if ($pid == $GLOBALS['TSFE']->id) {
+            if ($pid == RequestApi::getPageId()) {
                 $addQueryString[$tableViewObj->getPivar()] = $uid;
             }
 
@@ -304,8 +306,8 @@ class tx_ttproducts_cat_view implements SingletonInterface
 
             if (is_array($tableConf) && isset($tableConf['orderBy']) && strpos($itemTableConf['orderBy'], ',') === false) {
                 $orderByField = $tableConf['orderBy'];
-                $queryPrevPrefix = $orderByField . ' < ' . $GLOBALS['TYPO3_DB']->fullQuoteStr($row[$orderByField], $tableObj->getTableObj()->name);
-                $queryNextPrefix = $orderByField . ' > ' . $GLOBALS['TYPO3_DB']->fullQuoteStr($row[$orderByField], $tableObj->getTableObj()->name);
+                $queryPrevPrefix = $orderByField . ' < ' . Db::quote($row[$orderByField], $tableObj->getTableObj()->name);
+                $queryNextPrefix = $orderByField . ' > ' . Db::quote($row[$orderByField], $tableObj->getTableObj()->name);
                 $prevOrderby = $orderByField . ' DESC';
                 $nextOrderby = $orderByField . ' ASC';
             } else {
@@ -324,17 +326,17 @@ class tx_ttproducts_cat_view implements SingletonInterface
             ) {
                 if (isset($tableConf['filter.']['regexp.']['field.'])) {
                     foreach ($tableConf['filter.']['field.'] as $field => $value) {
-                        $whereFilter .= ' AND ' . $field . ' REGEXP ' . $GLOBALS['TYPO3_DB']->fullQuoteStr(quotemeta($value), $tableObj->getTableObj()->name);
+                        $whereFilter .= ' AND ' . $field . ' REGEXP ' . Db::quote(quotemeta($value), $tableObj->getTableObj()->name);
                     }
                 }
             }
 
             $queryprev = '';
             $queryprev = $queryPrevPrefix . ' AND pid IN (' . $this->pidListObj->getPidlist() . ')' . $tableObj->getTableObj()->enableFields();
-            // $resprev = $GLOBALS['TYPO3_DB']->exec_SELECTquery('*', 'tt_products', $queryprev,'', $prevOrderby);
-            $resprev = $tableObj->getTableObj()->exec_SELECTquery('*', $queryprev, '', $GLOBALS['TYPO3_DB']->stripOrderBy($prevOrderby));
+            // $resprev = Db::select('*', 'tt_products', $queryprev,'', $prevOrderby);
+            $resprev = $tableObj->getTableObj()->exec_SELECTquery('*', $queryprev, '', Db::stripOrderBy($prevOrderby));
 
-            if ($rowprev = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($resprev)) {
+            if ($rowprev = $resprev->fetchAssociative()) {
                 $addQueryString = [];
                 $addQueryString[$tableViewObj->getPivar()] = $rowprev['uid'];
 
@@ -353,7 +355,7 @@ class tx_ttproducts_cat_view implements SingletonInterface
                     );
                 $linkUrl = FrontendUtility::getTypoLink_URL(
                     $this->cObj,
-                    $GLOBALS['TSFE']->id,
+                    RequestApi::getPageId(),
                     $queryString,
                     '',
                     []
@@ -365,13 +367,13 @@ class tx_ttproducts_cat_view implements SingletonInterface
             } else {
                 $subpartArray['###LINK_PREV_SINGLE###'] = '';
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($resprev);
+            $resprev->free();
 
             $querynext = $queryNextPrefix . ' AND pid IN (' . $this->pidListObj->getPidlist() . ')' . $wherestock . $tableObj->getTableObj()->enableFields();
-            // $resnext = $GLOBALS['TYPO3_DB']->exec_SELECTquery('*', 'tt_products', $querynext, $nextOrderby);
-            $resnext = $tableObj->getTableObj()->exec_SELECTquery('*', $querynext, '', $GLOBALS['TYPO3_DB']->stripOrderBy($nextOrderby));
+            // $resnext = Db::select('*', 'tt_products', $querynext, $nextOrderby);
+            $resnext = $tableObj->getTableObj()->exec_SELECTquery('*', $querynext, '', Db::stripOrderBy($nextOrderby));
 
-            if ($rownext = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($resnext)) {
+            if ($rownext = $resnext->fetchAssociative()) {
                 $addQueryString = [];
                 $addQueryString[$this->type] = $rownext['uid'];
                 $addQueryString['backPID'] = $backPID;
@@ -393,7 +395,7 @@ class tx_ttproducts_cat_view implements SingletonInterface
                     );
                 $linkUrl = FrontendUtility::getTypoLink_URL(
                     $this->cObj,
-                    $GLOBALS['TSFE']->id,
+                    RequestApi::getPageId(),
                     $queryString,
                     '',
                     []
@@ -405,7 +407,7 @@ class tx_ttproducts_cat_view implements SingletonInterface
             } else {
                 $subpartArray['###LINK_NEXT_SINGLE###'] = '';
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($resnext);
+            $resnext->free();
 
             // Substitute
             $content =

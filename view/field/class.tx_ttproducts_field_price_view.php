@@ -121,7 +121,15 @@ class tx_ttproducts_field_price_view extends tx_ttproducts_field_base_view
             $markContentArray['###PRICE###'] = $priceText;
             $markContentArray['###TAX_INCL_EXCL###'] = ($taxInclExcl ? $languageObj->getLabel($taxInclExcl) : '');
 
-            $cObj->substituteMarkerInObject($ptconf, $markContentArray);
+            // replaces the markers in all string values of the configuration
+            array_walk_recursive(
+                $ptconf,
+                static function (&$value) use ($markContentArray): void {
+                    if (is_string($value)) {
+                        $value = str_replace(array_keys($markContentArray), array_values($markContentArray), $value);
+                    }
+                }
+            );
             $result = $cObj->cObjGetSingle($conf['priceTagObj'], $ptconf);
         } else {
             $result = $priceText;

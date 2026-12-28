@@ -44,6 +44,7 @@ use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\VersionNumberUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_pi1 implements SingletonInterface
 {
@@ -66,7 +67,7 @@ class tx_ttproducts_pi1 implements SingletonInterface
         if (!empty($conf['templateFile']) || !empty($conf['templateFile.'])) {
             $content = $pibaseObj->main($content, $conf);
         } else {
-            $errorText = $GLOBALS['TSFE']->sL(
+            $errorText = RequestApi::translate(
                 'LLL:EXT:' . TT_PRODUCTS_EXT . $languageSubpath . 'Pi1/locallang.xlf:no_template'
             );
             $content = str_replace('|', 'plugin.tt_products.templateFile', $errorText);

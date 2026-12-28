@@ -497,7 +497,7 @@ class BasketItemViewApi implements SingletonInterface
             $this->config['PIDitemDisplay'],
             $this->config['PIDitemDisplay.'],
             $row,
-            $GLOBALS['TSFE']->rootLine[1] ?? ''
+            RequestApi::getRootLine()[1] ?? ''
         );
 
         $addQueryString = [];

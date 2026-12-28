@@ -30,6 +30,18 @@
 			<trans-unit id="moduleFunction.tx_ttproducts_modfunc3" resname="moduleFunction.tx_ttproducts_modfunc3">
 				<source>Import images into FAL (tt_products)</source>
 			</trans-unit>
+			<trans-unit id="module.title" resname="module.title">
+				<source>Shop System Tools</source>
+			</trans-unit>
+			<trans-unit id="module.description" resname="module.description">
+				<source>Wizards of the shop system tt_products: move items, create records in alternative languages and import images into the FAL.</source>
+			</trans-unit>
+			<trans-unit id="module.select_page" resname="module.select_page">
+				<source>Please select a page in the page tree. The wizards work on the records of this page.</source>
+			</trans-unit>
+			<trans-unit id="module.continue" resname="module.continue">
+				<source>Continue</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

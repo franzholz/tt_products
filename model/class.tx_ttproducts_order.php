@@ -54,6 +54,8 @@ use JambageCom\TtProducts\Api\Localization;
 use JambageCom\TtProducts\Api\PaymentApi;
 use JambageCom\TtProducts\Api\PaymentShippingHandling;
 use JambageCom\TtProducts\Api\VariantApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 
 class tx_ttproducts_order extends tx_ttproducts_table_base
@@ -74,10 +76,10 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         $newId = 0;
         $pid = intval($this->conf['PID_sys_products_orders']);
         if (!$pid) {
-            $pid = intval($GLOBALS['TSFE']->id);
+            $pid = intval(RequestApi::getPageId());
         }
 
-        if ($GLOBALS['TSFE']->sys_page->getPage_noCheck($pid)) {
+        if (RequestApi::getPageRepository()->getPage_noCheck($pid)) {
             $advanceUid = 0;
 
             if (
@@ -85,7 +87,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
                 $this->conf['alwaysAdvanceOrderNumber']
             ) {
                 $res =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                    Db::select(
                         'uid',
                         'sys_products_orders',
                         '',
@@ -93,8 +95,8 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
                         'uid DESC',
                         '1'
                     );
-                [$prevUid] = $GLOBALS['TYPO3_DB']->sql_fetch_row($res);
-                $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                [$prevUid] = $res->fetchNumeric();
+                $res->free();
 
                 if ($this->conf['advanceOrderNumberWithInteger']) {
                     $rndParts = explode(',', $this->conf['advanceOrderNumberWithInteger']);
@@ -120,30 +122,12 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
                 $insertFields['uid'] = intval($advanceUid);
             }
 
-            $GLOBALS['TYPO3_DB']->exec_INSERTquery('sys_products_orders', $insertFields);
-            $newId = $GLOBALS['TYPO3_DB']->sql_insert_id();
+            Db::insert('sys_products_orders', $insertFields);
+            $newId = Db::lastInsertId();
 
-            if (
-                !$newId &&
-                (
-                    get_class($GLOBALS['TYPO3_DB']->getDatabaseHandle()) == 'mysqli'
-                )
-            ) {
-                $rowArray =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
-                        'uid',
-                        'sys_products_orders',
-                        'uid=LAST_INSERT_ID()',
-                        ''
-                    );
-                if (
-                    isset($rowArray) &&
-                    is_array($rowArray) &&
-                    isset($rowArray['0']) &&
-                    is_array($rowArray['0'])
-                ) {
-                    $newId = $rowArray['0']['uid'];
-                }
+            if (!$newId && $advanceUid > 0) {
+                // the uid has been set explicitly
+                $newId = $advanceUid;
             }
         }
 
@@ -168,22 +152,26 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
             $orderUid = intval($orderArray['uid']);
         }
 
+        $orderRecordFound = false;
+
         if (
             $orderUid &&
             !$this->conf['alwaysAdvanceOrderNumber']
         ) {
             $res =
-                $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                Db::select(
                     'uid',
                     'sys_products_orders',
                     'uid=' . $orderUid . ' AND hidden AND NOT status'
                 );	// Checks if record exists, is marked hidden (all blank orders are hidden by default) and is not finished.
+            $orderRecordFound = ($res->fetchAssociative() !== false);
+            $res->free();
         }
 
         if (
             !$orderUid ||
             $this->conf['alwaysAdvanceOrderNumber'] ||
-            $res !== false && !$GLOBALS['TYPO3_DB']->sql_num_rows($res)
+            !$orderRecordFound
         ) {
             $orderUid = $this->create();
             $orderArray = [];
@@ -198,10 +186,6 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
                 strtolower($secure->generateRandomHexString(6));
             tx_ttproducts_control_basket::store('order', $orderArray);
             $this->currentArray = $orderArray;
-        }
-
-        if ($res !== false) {
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
         }
 
         return $orderUid;
@@ -244,7 +228,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
     public function updateRecord($orderUid, array $fieldsArray): void
     {
         // Saving the order record
-        $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+        Db::update(
             'sys_products_orders',
             'uid=' . intval($orderUid),
             $fieldsArray
@@ -264,17 +248,17 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
             return false;
         }
 
-        $where = ($tracking ? 'tracking_code=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($tracking, 'sys_products_orders') : 'uid=' . intval($orderUid));
+        $where = ($tracking ? 'tracking_code=' . Db::quote($tracking, 'sys_products_orders') : 'uid=' . intval($orderUid));
 
         $enableFields = TableUtility::enableFields('sys_products_orders');
 
-        $res = $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+        $res = Db::select(
             '*',
             'sys_products_orders',
             $where . $enableFields
         );
-        $result = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
-        $GLOBALS['TYPO3_DB']->sql_free_result($res);
+        $result = $res->fetchAssociative();
+        $res->free();
 
         return $result;
     } // getRecord
@@ -444,7 +428,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
             if (!empty($deliveryInfo['foundby'])) {
                 $fieldsArray['foundby'] = $deliveryInfo['foundby'];
             }
-            $fieldsArray['client_ip'] = GeneralUtility::getIndpEnv('REMOTE_ADDR');
+            $fieldsArray['client_ip'] = RequestApi::getRemoteAddress();
             $fieldsArray['cc_uid'] = intval($cardUid);
             $fieldsArray['ac_uid'] = intval($accountUid);
             $fieldsArray['giftcode'] = $giftcode;
@@ -484,17 +468,17 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
             if ($status == 1 && $vouchercode != '') {
                 // first check if vouchercode exist and is not their own vouchercode
                 $res =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTquery(
+                    Db::select(
                         'uid',
                         'fe_users',
                         'username=' .
-                            $GLOBALS['TYPO3_DB']->fullQuoteStr($vouchercode, 'fe_users')
+                            Db::quote($vouchercode, 'fe_users')
                     );
 
-                if ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+                if ($row = $res->fetchAssociative()) {
                     $uid_voucher = $row['uid'];
                 }
-                $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                $res->free();
 
                 if (
                     ($uid_voucher != '') &&
@@ -526,7 +510,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
                 $feUserRecord['uid'] &&
                 count($fieldsArrayFeUsers)
             ) {
-                $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                Db::update(
                     'fe_users',
                     'uid=' . intval($feUserRecord['uid']),
                     $fieldsArrayFeUsers
@@ -616,7 +600,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         });
 
         // Saving the order record
-        $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+        Db::update(
             'sys_products_orders',
             'uid=' . intval($orderUid),
             $fieldsArray
@@ -662,13 +646,13 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
 
         // First: delete any existing. This should never be the case.
         $where = 'uid_local=' . intval($orderUid);
-        $GLOBALS['TYPO3_DB']->exec_DELETEquery(
+        Db::delete(
             'sys_products_orders_mm_tt_products',
             $where
         );
 
         $where = 'uid_foreign=' . intval($orderUid) . ' AND `tablenames`="sys_products_orders"';
-        $GLOBALS['TYPO3_DB']->exec_DELETEquery(
+        Db::delete(
             'sys_file_reference',
             $where
         );
@@ -735,7 +719,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
 
                     $pid = intval($this->conf['PID_sys_products_orders']);
                     if (!$pid) {
-                        $pid = intval($GLOBALS['TSFE']->id);
+                        $pid = intval(RequestApi::getPageId());
                     }
 
                     $insertFields = [
@@ -766,7 +750,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
                             $insertFields['tt_products_articles_uid'] = intval($articleRow['uid']);
                         }
                     }
-                    $GLOBALS['TYPO3_DB']->exec_INSERTquery(
+                    Db::insert(
                         'sys_products_orders_mm_tt_products',
                         $insertFields
                     );
@@ -781,7 +765,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         ];
 
         // Saving the order record
-        $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+        Db::update(
             'sys_products_orders',
             'uid=' . intval($orderUid),
             $fieldsArray
@@ -1095,7 +1079,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         );
 
         $res = $this->getTableObj()->exec_SELECT_queryArray($queryParts);
-        while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+        while ($row = $res->fetchAssociative()) {
             $multiOrderArray[] = $row;
             $productRow = $productObj->get($row['product_uid']);
 
@@ -1195,7 +1179,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         );
 
         $res = $this->getTableObj()->exec_SELECT_queryArray($queryParts);
-        while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+        while ($row = $res->fetchAssociative()) {
             // 			$orderArray = [];
             // 			$orderArray['orderTrackingNo'] = $row['orderTrackingNo'];
             // 			$orderArray['orderUid'] = $row['order_uid'];
@@ -1295,7 +1279,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         $whereOrders = '1=1';
 
         if ($feusers_uid) {
-            $rows = $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+            $rows = Db::selectRows(
                 '*',
                 'fe_users',
                 'uid=' . intval($feusers_uid) . ' AND deleted=0 AND disable=0',
@@ -1311,13 +1295,13 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
                 $whereOrders =
                     '(' .
                         'feusers_uid=' . intval($feusers_uid) .
-                        ' OR email=' . $GLOBALS['TYPO3_DB']->fullQuoteStr($rows['0']['email'], 'fe_users') .
+                        ' OR email=' . Db::quote($rows['0']['email'], 'fe_users') .
                     ')';
             }
         } elseif ($trackingCode != '') {
             $whereOrders =
                 'tracking_code=' .
-                $GLOBALS['TYPO3_DB']->fullQuoteStr(
+                Db::quote(
                     $trackingCode,
                     $this->getFuncTablename()
                 );

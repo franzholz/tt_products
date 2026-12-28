@@ -44,6 +44,7 @@ use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\DebugUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class ImportFalUtility
 {
@@ -87,7 +88,7 @@ class ImportFalUtility
                 $imageFalFieldname = $imageFieldname . '_uid';
 
                 $rowArray =
-                    $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                    Db::selectRows(
                         'uid,' . $imageFieldname . ',' . $imageFalFieldname,
                         $tablename,
                         'pid=' . $pid . ' AND deleted=0'
@@ -105,7 +106,7 @@ class ImportFalUtility
                                 $where_clause .= TableUtility::deleteClause('sys_file_reference');
 
                                 $sysfileRowArray =
-                                    $GLOBALS['TYPO3_DB']->exec_SELECTgetRows(
+                                    Db::selectRows(
                                         '*',
                                         'sys_file_reference',
                                         $where_clause,
@@ -179,7 +180,7 @@ class ImportFalUtility
                                 } // foreach ($imageArray
 
                                 if ($needsCountUpdate) {
-                                    $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                                    Db::update(
                                         $tablename,
                                         'uid=' . intval($row['uid']),
                                         [$imageFalFieldname => $imageCount]

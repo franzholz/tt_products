@@ -320,7 +320,10 @@ class tx_ttproducts_activity_finalize implements SingletonInterface
                             ) {
                                 $newMemoItems = $memoItems;
                                 foreach ($uidArray as $uid) {
-                                    $newMemoItems = GeneralUtility::rmFromList($uid, $newMemoItems);
+                                    $newMemoItems = implode(
+                                        ',',
+                                        array_diff(GeneralUtility::trimExplode(',', (string)$newMemoItems), [(string)$uid])
+                                    );
                                 }
 
                                 if ($newMemoItems != $memoItems) {

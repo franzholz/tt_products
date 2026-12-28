@@ -40,6 +40,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
 use JambageCom\TtProducts\Api\BasketApi;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\TtProducts\Api\RequestApi;
 
 class tx_ttproducts_card extends tx_ttproducts_table_base
 {
@@ -133,10 +135,10 @@ class tx_ttproducts_card extends tx_ttproducts_table_base
         $tablename = $this->getTablename();
         $pid = intval($this->conf['PID_sys_products_orders']);
         if (!$pid) {
-            $pid = intval($GLOBALS['TSFE']->id);
+            $pid = intval(RequestApi::getPageId());
         }
 
-        if ($ccArray['cc_number_1'] && $GLOBALS['TSFE']->sys_page->getPage_noCheck($pid)) {
+        if ($ccArray['cc_number_1'] && RequestApi::getPageRepository()->getPage_noCheck($pid)) {
             $time = time();
             $timeArray =
                 [
@@ -170,9 +172,9 @@ class tx_ttproducts_card extends tx_ttproducts_table_base
 
             if ($uid) {
                 $where_clause = 'uid=' . $uid;
-                $res = $GLOBALS['TYPO3_DB']->exec_SELECTquery('*', $tablename, $where_clause);
-                $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
-                $GLOBALS['TYPO3_DB']->sql_free_result($res);
+                $res = Db::select('*', $tablename, $where_clause);
+                $row = $res->fetchAssociative();
+                $res->free();
                 for ($i = 1; $i <= 4; ++$i) {
                     $tmpOldPart = '';
                     if (!empty($row['cc_number'])) {
@@ -217,11 +219,11 @@ class tx_ttproducts_card extends tx_ttproducts_table_base
 
                 $newFields['endtime'] = $endtime;
 
-                $GLOBALS['TYPO3_DB']->exec_UPDATEquery($tablename, $where_clause, $newFields);
+                Db::update($tablename, $where_clause, $newFields);
                 $newId = $uid;
             } else {
-                $GLOBALS['TYPO3_DB']->exec_INSERTquery($tablename, $newFields);
-                $newId = $GLOBALS['TYPO3_DB']->sql_insert_id();
+                Db::insert($tablename, $newFields);
+                $newId = Db::lastInsertId();
             }
         }
 
@@ -264,9 +266,9 @@ class tx_ttproducts_card extends tx_ttproducts_table_base
             if ($tablename == '') {
                 $tablename = 'sys_products_cards';
             }
-            $res = $GLOBALS['TYPO3_DB']->exec_SELECTquery($fields, $tablename, $where);
-            $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res = Db::select($fields, $tablename, $where);
+            $row = $res->fetchAssociative();
+            $res->free();
             if ($row) {
                 $rcArray = $row;
             }

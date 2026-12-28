@@ -37,12 +37,14 @@
  */
 use JambageCom\Div2007\Api\Frontend;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\Table\Api\Access;
 
 class tx_ttproducts_content extends tx_ttproducts_table_base
 {
     public $dataArray = []; // array of read in contents
     public $dataPageArray = []; // array of read in contents with page id as index
-    public $table;		 // object of the type tx_table_db
+    public $table;		 // object of the type TableDb
 
     /**
      * Getting all tt_products_cat categories into internal array.
@@ -63,7 +65,7 @@ class tx_ttproducts_content extends tx_ttproducts_table_base
         $rcArray = $this->dataPageArray[$pid];
 
         if (!is_array($rcArray)) {
-            $sql = GeneralUtility::makeInstance('tx_table_db_access');
+            $sql = GeneralUtility::makeInstance(Access::class);
             $sql->prepareFields($this->getTableObj(), 'select', '*');
             $sql->prepareFields($this->getTableObj(), 'orderBy', 'sorting');
             $sql->prepareWhereFields($this->getTableObj(), 'pid', '=', intval($pid));
@@ -78,10 +80,10 @@ class tx_ttproducts_content extends tx_ttproducts_table_base
 
             // Fetching the category
             $res = $sql->exec_SELECTquery();
-            while ($row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res)) {
+            while ($row = $res->fetchAssociative()) {
                 $this->dataPageArray[$pid][$row['uid']] = $row;
             }
-            $GLOBALS['TYPO3_DB']->sql_free_result($res);
+            $res->free();
             $tmp = $this->dataPageArray[$pid];
             $rcArray = (is_array($tmp) ? $tmp : []);
         }

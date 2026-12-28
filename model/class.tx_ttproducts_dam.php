@@ -37,6 +37,7 @@
  */
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_dam extends tx_ttproducts_article_base
 {
@@ -85,7 +86,7 @@ class tx_ttproducts_dam extends tx_ttproducts_article_base
             $productTable = $tablesObj->get('tt_products', false);
             $additional = $productTable->getFlexQuery('isImage', 1);
             $rowArray =
-                $productTable->getWhere('additional REGEXP ' . $GLOBALS['TYPO3_DB']->fullQuoteStr($additional, $productTable->getTablename)); // quotemeta
+                $productTable->getWhere('additional REGEXP ' . Db::quote($additional, $productTable->getTablename)); // quotemeta
             $rcArray = array_keys($rowArray);
         }
 

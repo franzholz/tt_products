@@ -38,6 +38,7 @@
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
+use JambageCom\TtProducts\Database\Db;
 
 class tx_ttproducts_sql
 {
@@ -72,7 +73,7 @@ class tx_ttproducts_sql
                     return false;
                 }
             } else {
-                $valueString = $GLOBALS['TYPO3_DB']->fullQuoteStr($comparand, $tablename);
+                $valueString = Db::quote($comparand, $tablename);
             }
             $result = ' AND ' . $field . ' ' . $comparator . ' ' . $valueString;
         }

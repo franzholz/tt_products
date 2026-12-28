@@ -6,7 +6,7 @@ services:
 
   JambageCom\TtProducts\:
     resource: '../Classes/'
-    exclude: ['../Classes/{Api,Backend,Hooks,Middleware,SessionHandler,UserFunc}/', '../Classes/Form/Element/Old*.php']
+    exclude: ['../Classes/{Api,Backend,Hooks,Middleware,SessionHandler,UserFunc}/', '../Classes/Updates/Typo3v13/']
 
   JambageCom\TtProducts\Api\Localization:
     public: true

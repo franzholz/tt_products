@@ -50,6 +50,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
 use JambageCom\TtProducts\Domain\Repository\OrderRepository;
+use JambageCom\TtProducts\Database\Db;
 
 
 class WithdrawalController implements SingletonInterface
@@ -188,7 +189,7 @@ class WithdrawalController implements SingletonInterface
                         $conf['orderEmail_from'],
                     );
 
-                    $GLOBALS['TYPO3_DB']->exec_UPDATEquery(
+                    Db::update(
                         'sys_products_orders',
                         'uid=' . intval($orderRow['uid']),
                         $fieldsArray

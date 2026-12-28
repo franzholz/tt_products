@@ -37,11 +37,13 @@
  */
 
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\TtProducts\Database\Db;
+use JambageCom\Table\Api\Access;
 
 class tx_ttproducts_email extends tx_ttproducts_table_base
 {
     public $emailArray;	// array of read in emails
-    public $table;		 // object of the type tx_table_db
+    public $table;		 // object of the type TableDb
 
     /**
      * Getting all tt_products_cat categories into internal array.
@@ -66,14 +68,14 @@ class tx_ttproducts_email extends tx_ttproducts_table_base
     {
         $rc = $this->emailArray[$uid] ?? '';
         if ($uid && !$rc) {
-            $sql = GeneralUtility::makeInstance('tx_table_db_access');
+            $sql = GeneralUtility::makeInstance(Access::class);
             $sql->prepareFields($this->getTableObj(), 'select', '*');
             $sql->prepareWhereFields($this->getTableObj(), 'uid', '=', intval($uid));
             $sql->prepareEnableFields($this->getTableObj());
             // $this->getTableObj()->enableFields();
             // Fetching the email
             $res = $sql->exec_SELECTquery();
-            $row = $GLOBALS['TYPO3_DB']->sql_fetch_assoc($res);
+            $row = $res->fetchAssociative();
             $rc = $this->emailArray[$row['uid']] = $row;
         }
 
