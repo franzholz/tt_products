@@ -120,12 +120,12 @@ call_user_func(function ($extensionKey, $table): void {
 
             if (version_compare($version, '12.0.0', '<')) {
                 $temporaryColumns['tax_id']['config']['items'] = [
-                    ['LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.0', '0'],
-                    ['LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.1', '1'],
-                    ['LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.2', '2'],
-                    ['LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.3', '3'],
-                    ['LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.4', '4'],
-                    ['LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.5', '5'],
+                    ['label' => 'LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.0', 'value' => '0'],
+                    ['label' => 'LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.1', 'value' => '1'],
+                    ['label' => 'LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.2', 'value' => '2'],
+                    ['label' => 'LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.3', 'value' => '3'],
+                    ['label' => 'LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.4', 'value' => '4'],
+                    ['label' => 'LLL:EXT:' . $extensionKeyStaticTaxes . $languageSubpath . 'locallang_db.xlf:static_taxes.tx_rate_id.I.5', 'value' => '5'],
                 ];
             }
 
@@ -172,7 +172,7 @@ call_user_func(function ($extensionKey, $table): void {
                    'type' => 'select',
                'renderType' => 'selectSingle',
                'items' => [
-                   ['', ''],
+                   ['label' => '', 'value' => ''],
                ],
                'default' => null,
                'authMode' => $GLOBALS['TYPO3_CONF_VARS']['BE']['explicitADmode'],
@@ -186,7 +186,7 @@ call_user_func(function ($extensionKey, $table): void {
                    'type' => 'select',
                     'renderType' => 'selectSingle',
                     'items' => [
-                        ['', 0],
+                        ['label' => '', 'value' => 0],
                     ],
                     'foreign_table' => 'tt_products_cat',
                     'foreign_table_where' => $whereCategory,
@@ -200,7 +200,7 @@ call_user_func(function ($extensionKey, $table): void {
                    'type' => 'select',
                     'renderType' => 'selectSingle',
                     'items' => [
-                        ['', ''],
+                        ['label' => '', 'value' => ''],
                     ],
                     'default' => null,
                     'authMode' => $GLOBALS['TYPO3_CONF_VARS']['BE']['explicitADmode'],
@@ -214,10 +214,10 @@ call_user_func(function ($extensionKey, $table): void {
                     'type' => 'select',
                     'renderType' => 'selectSingle',
                     'items' => [
-                        ['LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableNot', '-1'],
-                        ['LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableDemand', '0'],
-                        ['LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableImmediate', '1'],
-                        ['LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableShort', '2'],
+                        ['label' => 'LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableNot', 'value' => '-1'],
+                        ['label' => 'LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableDemand', 'value' => '0'],
+                        ['label' => 'LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableImmediate', 'value' => '1'],
+                        ['label' => 'LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tt_products.delivery.availableShort', 'value' => '2'],
                     ],
                     'size' => '6',
                     'minitems' => 0,

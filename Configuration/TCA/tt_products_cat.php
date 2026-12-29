@@ -50,10 +50,7 @@ $result = [
             'exclude' => 1,
             'label' => 'LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:tstamp',
             'config' => [
-                'type' => 'input',
-                'size' => '8',
-                'eval' => 'datetime,int',
-                'renderType' => 'inputDateTime',
+                'type' => 'datetime',
                 'default' => 0,
             ],
         ],
@@ -61,10 +58,7 @@ $result = [
             'exclude' => 1,
             'label' => 'LLL:EXT:' . $extensionKey . $languageSubpath . 'locallang_db.xlf:crdate',
             'config' => [
-                'type' => 'input',
-                'size' => '8',
-                'eval' => 'datetime,int',
-                'renderType' => 'inputDateTime',
+                'type' => 'datetime',
                 'default' => 0,
             ],
         ],
@@ -72,10 +66,7 @@ $result = [
             'exclude' => 1,
             'label' => $languageLglPath . 'starttime',
             'config' => [
-                'type' => 'input',
-                'size' => '8',
-                'eval' => 'datetime,int',
-                'renderType' => 'inputDateTime',
+                'type' => 'datetime',
                 'default' => 0,
             ],
         ],
@@ -83,10 +74,8 @@ $result = [
             'exclude' => 1,
             'label' => $languageLglPath . 'endtime',
             'config' => [
-                'type' => 'input',
-                'size' => '8',
-                'eval' => 'date',
-                'renderType' => 'inputDateTime',
+                'type' => 'datetime',
+                'format' => 'date',
                 'default' => 0,
                 'range' => [
                     'upper' => mktime(0, 0, 0, 12, 31, $GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][$extensionKey]['endtimeYear']),
