@@ -279,9 +279,11 @@ call_user_func(function ($extensionKey, $table): void {
         implode(',', $columns)
     );
 
-    $searchFields = explode(',', $GLOBALS['TCA'][$table]['ctrl']['searchFields'] . ',tt_products_vouchercode,comments,tt_products_organisation_form');
-    $searchFields = array_unique($searchFields);
-    $GLOBALS['TCA'][$table]['ctrl']['searchFields'] = implode(',', $searchFields);
+   if (isset($GLOBALS['TCA'][$table]['ctrl']['searchFields'])) {
+        $searchFields = explode(',', $GLOBALS['TCA'][$table]['ctrl']['searchFields'] . ',tt_products_vouchercode,comments,tt_products_organisation_form');
+        $searchFields = array_unique($searchFields);
+        $GLOBALS['TCA'][$table]['ctrl']['searchFields'] = implode(',', $searchFields);
+    }
 
 }, 'tt_products', basename(__FILE__, '.php'));
 
