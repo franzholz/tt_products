@@ -40,6 +40,8 @@ use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
+use JambageCom\TtProducts\Api\RequestApi;
+
 class tx_ttproducts_discountprice extends tx_ttproducts_pricecalc_base implements SingletonInterface
 {
     public function getDiscountPrice($conf)

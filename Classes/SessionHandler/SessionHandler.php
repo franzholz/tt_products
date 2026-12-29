@@ -23,7 +23,7 @@ use JambageCom\Div2007\SessionHandler\Typo3SessionHandler;
 
 class SessionHandler extends Typo3SessionHandler implements SingletonInterface
 {
-    protected $sessionKey = TT_PRODUCTS_SESSION;
+    protected string $sessionKey = TT_PRODUCTS_SESSION;
 
     public static function storeSession($internalKey, $value)
     {

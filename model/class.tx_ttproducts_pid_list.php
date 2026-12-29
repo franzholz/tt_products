@@ -91,7 +91,7 @@ class tx_ttproducts_pid_list
      */
     public function setPageArray(): void
     {
-        $this->pageArray = GeneralUtility::trimExplode(',', $this->pid_list);
+        $this->pageArray = GeneralUtility::trimExplode(',', (string)$this->pid_list);
         $this->pageArray = array_flip($this->pageArray);
     }
 

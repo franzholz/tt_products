@@ -38,6 +38,8 @@ use TYPO3\CMS\Core\Utility\ArrayUtility;
  *
  *
  */
+use JambageCom\TtProducts\Api\RequestApi;
+
 class tx_ttproducts_control_session
 {
     public static function filterExtensionData($session)

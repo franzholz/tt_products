@@ -230,9 +230,9 @@ class tx_ttproducts_catlist_view extends tx_ttproducts_catlist_view_base
         $templateCode,
         $theCode,
         &$error_code,
-        $templateArea = 'ITEM_CATLIST_TEMPLATE',
+        $templateArea,
         $pageAsCategory,
-        $templateSuffix = '',
+        $templateSuffix,
         $basketExtra,
         $basketRecs
     ) {

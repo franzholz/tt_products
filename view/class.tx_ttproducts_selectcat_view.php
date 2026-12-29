@@ -50,9 +50,9 @@ class tx_ttproducts_selectcat_view extends tx_ttproducts_catlist_view_base
         &$templateCode,
         $theCode,
         &$error_code,
-        $templateArea = 'ITEM_CATEGORY_SELECT_TEMPLATE',
+        $templateArea,
         $pageAsCategory,
-        $templateSuffix = '',
+        $templateSuffix,
         $basketExtra,
         $basketRecs
     ) {

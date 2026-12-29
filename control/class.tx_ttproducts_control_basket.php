@@ -48,6 +48,7 @@ use JambageCom\Div2007\Api\StaticInfoTablesApi;
 use JambageCom\Div2007\Security\TransmissionSecurity;
 
 
+use JambageCom\TtProducts\Api\RequestApi;
 use JambageCom\TtProducts\Api\BasketApi;
 use JambageCom\TtProducts\Api\ControlApi;
 use JambageCom\TtProducts\Api\CustomerApi;

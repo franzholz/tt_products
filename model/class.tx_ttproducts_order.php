@@ -1043,9 +1043,13 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         $productAliasPostfix1 = '1';
         $productAlias1 = $productAlias . $productAliasPostfix1;
 
+        if ($this->getTableObj()->needsInit()) {
+            $this->init($this->getFuncTablename() ?: 'sys_products_orders');
+        }
+
         $selectConf = [];
         if ($uids != '') {
-            $selectConf['uidInList'] = $uids;
+            $selectConf['uidInList'] = (string)$uids;
         }
         if ($pid_list != '') {
             $selectConf['pidInList'] = $pid_list;
@@ -1079,6 +1083,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
         );
 
         $res = $this->getTableObj()->exec_SELECT_queryArray($queryParts);
+        if ($res !== false) {
         while ($row = $res->fetchAssociative()) {
             $multiOrderArray[] = $row;
             $productRow = $productObj->get($row['product_uid']);
@@ -1117,6 +1122,7 @@ class tx_ttproducts_order extends tx_ttproducts_table_base
             if ($addProduct) {
                 $productRowArray[] = $productRow;
             }
+        }
         }
 
         return $productRowArray;

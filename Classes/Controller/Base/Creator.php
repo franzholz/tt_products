@@ -66,9 +66,13 @@ use TYPO3\CMS\Core\Utility\PathUtility;
 
 class Creator implements SingletonInterface
 {
+    private readonly FileRepository $fileRepository;
+
     public function __construct(
-        private readonly FileRepository $fileRepository,
-    ) {}
+        ?FileRepository $fileRepository = null,
+    ) {
+        $this->fileRepository = $fileRepository ?? GeneralUtility::makeInstance(FileRepository::class);
+    }
 
     public function getFileRepository() {
         return $this->fileRepository;
@@ -89,7 +93,8 @@ class Creator implements SingletonInterface
         $variantApi = GeneralUtility::makeInstance(VariantApi::class);
         $parameterApi = GeneralUtility::makeInstance(ParameterApi::class);
         $staticInfoApi = GeneralUtility::makeInstance(StaticInfoTablesApi::class);
-        $useStaticInfoTables = $staticInfoApi->init();
+        $useStaticInfoTables = $staticInfoApi->init($request);
+
         if (ApplicationType::fromRequest($request)->isFrontend()) {
             $pageUid = (int) RequestApi::getPageId();
             $rootlineUtility = GeneralUtility::makeInstance(RootlineUtility::class, $pageUid);
@@ -289,7 +294,7 @@ class Creator implements SingletonInterface
 
     public static function getLanguageObj(
         $pLangObj,
-        ServerRequestInterface $request = null,
+        ?ServerRequestInterface $request,
         $cObj,
         $conf
     )
