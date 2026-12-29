@@ -7,7 +7,7 @@ defined('TYPO3') || die('Access denied.');
 // This is the language overlay for the products table, tt_products
 // ******************************************************************
 
-use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileType;
 
 $extensionKey = 'tt_products';
 $table = 'tt_products_language';
@@ -261,7 +261,7 @@ $result = [
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_APPLICATION => [
+                    FileType::APPLICATION->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
@@ -297,7 +297,7 @@ $result = [
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_IMAGE => [
+                    FileType::IMAGE->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
@@ -322,7 +322,7 @@ $result = [
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_IMAGE => [
+                    FileType::IMAGE->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath .
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,

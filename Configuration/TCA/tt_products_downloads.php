@@ -6,7 +6,7 @@ defined('TYPO3') || die('Access denied.');
 // This is the standard TypoScript products downloads table, tt_products_downloads
 // ******************************************************************
 
-use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileType;
 
 $extensionKey = 'tt_products';
 $languageSubpath = '/Resources/Private/Language/';
@@ -271,22 +271,22 @@ $result = [
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.basicoverlayPalette;basicoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_TEXT => [
+                    FileType::TEXT->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.basicoverlayPalette;basicoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_IMAGE => [
+                    FileType::IMAGE->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_AUDIO => [
+                    FileType::AUDIO->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.audioOverlayPalette;audioOverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_VIDEO => [
+                    FileType::VIDEO->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.videoOverlayPalette;videoOverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,

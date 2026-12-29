@@ -6,7 +6,7 @@ defined('TYPO3') || die('Access denied.');
 // This is the standard TypoScript products article table, tt_products_articles
 // ******************************************************************
 
-use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileType;
 
 $extensionKey = 'tt_products';
 
@@ -533,7 +533,7 @@ $result = [
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette',
                     ],
-                    File::FILETYPE_IMAGE => [
+                    FileType::IMAGE->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath .
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
@@ -559,7 +559,7 @@ $result = [
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette',
                     ],
-                    File::FILETYPE_IMAGE => [
+                    FileType::IMAGE->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath .
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,

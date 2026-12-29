@@ -2,7 +2,7 @@
 
 defined('TYPO3') || die('Access denied.');
 
-use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileType;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
 $extensionKey = 'tt_products';
@@ -569,7 +569,7 @@ $result = [
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_IMAGE => [
+                    FileType::IMAGE->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
@@ -594,7 +594,7 @@ $result = [
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_IMAGE => [
+                    FileType::IMAGE->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath .
                         'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
@@ -619,7 +619,7 @@ $result = [
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,
                     ],
-                    File::FILETYPE_APPLICATION => [
+                    FileType::APPLICATION->value => [
                         'showitem' => '
                         --palette--;LLL:EXT:core' . $languageSubpath . 'locallang_tca.xlf:sys_file_reference.imageoverlayPalette;imageoverlayPalette,
                         --palette--;;filePalette' . $palleteAddition,

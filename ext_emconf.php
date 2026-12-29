@@ -12,6 +12,24 @@ $EM_CONF[$_EXTKEY] = [
   'author_company' => 'jambage.com',
   'author_email' => 'franz@ttproducts.de',
   'category' => 'plugin',
+  'autoload' => [
+    'psr-4' => [
+      'JambageCom\\TtProducts\\' => 'Classes',
+    ],
+    'classmap' => [
+      'api',
+      'control',
+      'eid',
+      'hooks',
+      'lib',
+      'marker',
+      'model',
+      'pi1',
+      'pi_int',
+      'pi_search',
+      'view',
+    ],
+  ],
   'constraints' => [
     'depends' => [
         'php' => '8.2.0-8.5.99',
