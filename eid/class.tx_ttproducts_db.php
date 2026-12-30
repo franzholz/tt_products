@@ -5,7 +5,7 @@ declare(strict_types=1);
 /***************************************************************
 *  Copyright notice
 *
-*  (c) 2018 Franz Holzinger (franz@ttproducts.de)
+*  (c) 2018-2026 Franz Holzinger (franz@ttproducts.de)
 *  All rights reserved
 *
 *  This script is part of the TYPO3 project. The TYPO3 project is
@@ -15,7 +15,7 @@ declare(strict_types=1);
 *  (at your option) any later version.
 *
 *  The GNU General Public License can be found at
-*  http://www.gnu.org/copyleft/gpl.html.
+*  http://gnu.org.
 *  A copy is found in the textfile GPL.txt and important notices to the license
 *  from the author is found in LICENSE.txt distributed with these scripts.
 *
@@ -108,7 +108,7 @@ class tx_ttproducts_db implements SingletonInterface
             &&
             ApplicationType::fromRequest($request)->isFrontend()
         ) {
-            \tx_ttproducts_control_basket::storeNewRecs($conf['transmissionSecurity']);
+            \tx_ttproducts_control_basket::storeNewRecs($conf['transmissionSecurity'] ?? '');
             $recs = tx_ttproducts_control_basket::getStoredRecs();
         }
         if (empty($recs)) {
@@ -147,12 +147,15 @@ class tx_ttproducts_db implements SingletonInterface
     {
     }
 
-    public function fetchRow($data)
+    public function fetchRow(ServerRequestInterface $request, $data)
     {
         $result = '';
         $view = '';
         $rowArray = [];
+        $rowArticle = null;
         $variantArray = [];
+        $uid = 0;
+        $validEditVariant = true;
         $theCode = 'ALL';
         $cnfObj = GeneralUtility::makeInstance('tx_ttproducts_config');
         $languageObj = GeneralUtility::makeInstance(Localization::class);
@@ -184,7 +187,6 @@ class tx_ttproducts_db implements SingletonInterface
         $variantSeparator = $variantApi->getSplitSeparator();
 
         if (is_array($data)) {
-            $validEditVariant = true;
             $useArticles = $cnfObj->getUseArticles();
             $variantFieldArray = $variantApi->getSelectableFieldArray();
 
@@ -194,13 +196,14 @@ class tx_ttproducts_db implements SingletonInterface
                     $theCode = strtoupper($view);
                 } elseif (is_array($dataRow)) {
                     $table = $k;
-                    $uid = intval($dataRow['uid']);
+                    $uid = intval($dataRow['uid'] ?? 0);
 
                     if ($uid) {
                         $row = $itemTable->get($uid);
 
                         if ($row) {
                             $rowArticle = null;
+                            $articleRows = [];
                             if ($useArticles == 3) {
                                 $itemTable->fillVariantsFromArticles($row);
                                 $articleRows = $itemTable->getArticleRows(intval($row['uid']));
@@ -210,17 +213,17 @@ class tx_ttproducts_db implements SingletonInterface
                             foreach ($dataRow as $field => $v) {
                                 $field = str_replace('-', '_', $field);
 
-                                if (isset($row[$field]) && strlen($row[$field])) {
+                                if (isset($row[$field]) && strlen((string)$row[$field])) {
                                     if ($field != 'uid') {
                                         $variantArray[] = $field;
                                         $variantValues =
                                             preg_split(
                                                 '/[\h]*' . $variantSeparator . '[\h]*/',
-                                                $row[$field],
+                                                (string)$row[$field],
                                                 -1,
                                                 PREG_SPLIT_NO_EMPTY
                                             );
-                                        $theValue = $variantValues[$v];
+                                        $theValue = $variantValues[$v] ?? '';
                                         $rowArray[$table][$field] = $theValue;
                                     }
                                 } elseif (str_starts_with($field, 'edit_')) {
@@ -294,7 +297,7 @@ class tx_ttproducts_db implements SingletonInterface
                             if ($useArticles == 1) {
                                 $rowArticle =
                                     $itemTable->getArticleRow(
-                                        $currRow, // $rowArray[$table],
+                                        $currRow,
                                         $theCode
                                     );
                             } elseif ($useArticles == 3) {
@@ -327,7 +330,7 @@ class tx_ttproducts_db implements SingletonInterface
                                     false,
                                     !isset($currRow['ext']['mergeArticles'][FieldInterface::PRICE_TAX])
                                 );
-                            $basketObj->setMaxTax($modifiedRow['tax']);
+                            $basketObj->setMaxTax($modifiedRow['tax'] ?? 0);
                             $recalculateItems = true;
                             $basketObj->calculate(
                                 $itemArray,
@@ -377,10 +380,10 @@ class tx_ttproducts_db implements SingletonInterface
         $useXHTML = HtmlUtility::useXHTML();
 
         // Instantiate the tx_xajax_response object
-        $objResponse = new tx_taxajax_response($this->ajax->taxajax->getCharEncoding(), true);
+        $objResponse = new tx_taxajax_response($this->ajax->getTaxajax()->getCharEncoding(), true);
 
-        $editVariant = key($editErrorArray);
-        $errorText = current($editErrorArray);
+        $editVariant = is_array($editErrorArray) ? (string)key($editErrorArray) : '';
+        $errorText = is_array($editErrorArray) ? (string)current($editErrorArray) : '';
         $fieldname = str_replace('edit_', '', $editVariant);
         $errorId = $parameterApi->getBasketInputErrorIdPrefix() . '-' . $uid;
         $objResponse->addAssign($errorId, 'innerHTML', $errorText);
@@ -421,7 +424,7 @@ class tx_ttproducts_db implements SingletonInterface
 
         // Instantiate the tx_xajax_response object
         $objResponse = new tx_taxajax_response($this->ajax->getTaxajax()->getCharEncoding(), true);
-        $articleTcaColumns = $GLOBALS['TCA']['tt_products_articles']['columns'];
+        $articleTcaColumns = $GLOBALS['TCA']['tt_products_articles']['columns'] ?? [];
 
         foreach ($rowArray as $funcTablename => $row) { // tt-products-list-1-size
             if (
@@ -442,7 +445,8 @@ class tx_ttproducts_db implements SingletonInterface
 
             if ($useCategories) {
                 $pidListObj = GeneralUtility::makeInstance('tx_ttproducts_pid_list');
-                $pidListObj->applyRecursive($config['recursive'], $config['pid_list'], true);
+                $pidList = $config['pid_list'] ?? '';
+                $pidListObj->applyRecursive($config['recursive'] ?? 0, $pidList, true);
                 $categoryFuncTablename = 'tt_products_cat';
                 $categoryTableView = $tablesObj->get($categoryFuncTablename, true);
                 $categoryTable = $categoryTableView->getModelObj();
@@ -573,7 +577,6 @@ class tx_ttproducts_db implements SingletonInterface
                                 $imageRow[$field] = $rowArticle[$field];
                                 $imageRow['uid'] = $rowArticle['uid'];
                                 $imageRow['pid'] = $rowArticle['pid'];
-                                $imageRow[$field] = $rowArticle[$field];
                             }
 
                             $imageRenderObj = 'image';
@@ -637,7 +640,7 @@ class tx_ttproducts_db implements SingletonInterface
                                     $specialConf,
                                     $mediaNum
                                 );
-//
+
                                 if (is_array($imgCodeArray)) {
                                     $v = $imgCodeArray;
                                 } else {
@@ -729,14 +732,18 @@ class tx_ttproducts_db implements SingletonInterface
         return $result;
     }
 
-    public function commands($cmd, $param1 = '', $param2 = '', $param3 = '')
+    public function commands(ServerRequestInterface $request, $cmd, $param1 = '', $param2 = '', $param3 = '')
     {
-        $objResponse = new tx_taxajax_response($this->ajax->getTaxAjax()->getCharEncoding());
+        $objResponse = new tx_taxajax_response($this->ajax->getTaxajax()->getCharEncoding());
 
         switch ($cmd) {
             default:
                 $hookVar = 'ajaxCommands';
-                if ($hookVar && is_array($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][TT_PRODUCTS_EXT][$hookVar])) {
+                if (
+                    $hookVar &&
+                    isset($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][TT_PRODUCTS_EXT][$hookVar]) &&
+                    is_array($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][TT_PRODUCTS_EXT][$hookVar])
+                ) {
                     foreach ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF'][TT_PRODUCTS_EXT][$hookVar] as $classRef) {
                         $hookObj = GeneralUtility::makeInstance($classRef);
                         if (method_exists($hookObj, 'init')) {
@@ -760,7 +767,7 @@ class tx_ttproducts_db implements SingletonInterface
         return $objResponse->getXML();
     }
 
-    public function showArticle($data)
+    public function showArticle(ServerRequestInterface $request, $data)
     {
         if (
             isset($data[TT_PRODUCTS_EXT]) &&
@@ -788,6 +795,8 @@ class tx_ttproducts_db implements SingletonInterface
 
         $cnfObj = GeneralUtility::makeInstance('tx_ttproducts_config');
         $result = '';
+        $errorCode = '';
+        $tagId = '';
         $pibaseObj = GeneralUtility::makeInstance('tx_ttproducts_pi1_base');
         $mainObj = GeneralUtility::makeInstance('tx_ttproducts_main');
         $parameterApi = GeneralUtility::makeInstance(ParameterApi::class);
@@ -804,15 +813,15 @@ class tx_ttproducts_db implements SingletonInterface
             }
         }
 
-        $this->ajax->setConf($data['conf']);
-        $objResponse = new tx_taxajax_response($this->ajax->getTaxAjax()->getCharEncoding());
+        $this->ajax->setConf($data['conf'] ?? []);
+        $objResponse = new tx_taxajax_response($this->ajax->getTaxajax()->getCharEncoding());
 
         $content = '';
         $bDoProcessing =
             $mainObj->init(
                 $cnfObj->getConf(),
                 $cnfObj->getConfig(),
-                $this->getRequest(),
+                $request,
                 $this->cObj,
                 'tx_ttproducts_pi1_base',
                 $errorCode,
@@ -849,10 +858,12 @@ class tx_ttproducts_db implements SingletonInterface
     }
 
     // XAJAX functions
-    public function showList($data)
+    public function showList(ServerRequestInterface $request, $data)
     {
         $tagId = '';
         $result = '';
+        $errorCode = '';
+        $content = '';
         $cnfObj = GeneralUtility::makeInstance('tx_ttproducts_config');
         $pibaseObj = GeneralUtility::makeInstance('tx_ttproducts_pi1_base');
         $mainObj = GeneralUtility::makeInstance('tx_ttproducts_main');
@@ -879,30 +890,27 @@ class tx_ttproducts_db implements SingletonInterface
         }
 
         // We put our incomming data to the regular piVars
-        $parameterApi = GeneralUtility::makeInstance(ParameterApi::class);
         $parameterApi->setPiVars($piVars);
-        // 		$pibaseObj->piVars = $piVars;
-
         $pibaseObj->setContentObjectRenderer($this->cObj);
 
         // Instantiate the tx_xajax_response object
-        $objResponse = new tx_xajax_response();
+        $objResponse = new tx_taxajax_response();
 
         $bDoProcessing =
             $mainObj->init(
                 $cnfObj->getConf(),
                 $cnfObj->getConfig(),
-                $this->getRequest(),
+                $request,
                 $this->cObj,
                 'tx_ttproducts_pi1_base',
                 $errorCode,
                 true
             );
 
-        if (count($this->codeArray)) {
-            foreach ($this->codeArray as $k => $code) {
+        if (!empty($mainObj->codeArray) && is_array($mainObj->codeArray)) {
+            foreach ($mainObj->codeArray as $k => $code) {
                 if ($code != 'LISTARTICLES') {
-                    unset($this->codeArray[$k]);
+                    unset($mainObj->codeArray[$k]);
                 } else {
                     $tagId = 'tx-ttproducts-pi1-' . strtolower($code);
                 }

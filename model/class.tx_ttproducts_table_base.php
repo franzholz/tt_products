@@ -311,31 +311,14 @@ abstract class tx_ttproducts_table_base implements SingletonInterface
                 );
 
             if ($res !== false) {
+                if ($bCount) {
+                    $countRow = $res->fetchNumeric();
+                    $res->free();
+                    return (int)($countRow[0] ?? 0);
+                }
+
                 $rc = [];
-
-                while ($dbRow = $res->fetchNumeric()) {
-                    $row = [];
-                    foreach ($dbRow as $index => $value) {
-                        $field = '';
-
-                        if ($res instanceof mysqli_result) {
-                            $fieldObject = mysqli_fetch_field_direct($res, $index);
-                            $field = $fieldObject->name;
-                        } else {
-                            $field = mysql_field_name($res, $index);
-                        }
-
-                        if (
-                            !empty($field) &&
-                            (
-                                !isset($row[$field]) ||
-                                !empty($value)
-                            )
-                        ) {
-                            $row[$field] = $value;
-                        }
-                    }
-
+                while ($row = $res->fetchAssociative()) {
                     if (
                         !$fallback &&
                         is_array($tableObj->langArray) &&
@@ -345,7 +328,7 @@ abstract class tx_ttproducts_table_base implements SingletonInterface
                         $row['title'] = $tableObj->langArray[$row['title']];
                     }
 
-                    if ($row && !empty($row['uid'])) {
+                    if (!empty($row['uid'])) {
                         $rc[$row['uid']] = $row;
                         if ($bStore && $fields == '*') {
                             $this->dataArray[$row['uid']] = $row;
@@ -356,16 +339,9 @@ abstract class tx_ttproducts_table_base implements SingletonInterface
                 }
 
                 $res->free();
-                if (
-                    MathUtility::canBeInterpretedAsInteger($uid)
-                ) {
+                if (MathUtility::canBeInterpretedAsInteger($uid)) {
                     reset($rc);
                     $rc = current($rc);
-                }
-
-                if ($bCount && is_array($rc[0])) {
-                    reset($rc[0]);
-                    $rc = intval(current($rc[0]));
                 }
 
                 if (!$rc) {

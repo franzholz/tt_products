@@ -84,11 +84,12 @@ class tx_ttproducts_category_view extends tx_ttproducts_category_base_view
         }
 
         $catTitle = $pageCatTitle;
-        if ($row['title']) {
+        if (is_array($row) && !empty($row['title'])) {
             $tableconf = $modelObj->getTableConf($theCode);
             $catTitle .= (($tableconf['separator'] ?? '') . $row['title']);
         }
         $this->setMarkerArrayCatTitle($markerArray, $catTitle, $prefix);
+
         parent::getRowMarkerArray(
             $funcTablename,
             $row,

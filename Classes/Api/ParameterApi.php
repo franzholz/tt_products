@@ -91,8 +91,11 @@ class ParameterApi implements SingletonInterface
         $this->request = $request;
     }
 
-    public function getRequest()
+    public function getRequest(): ?ServerRequestInterface
     {
+        if ($this->request === null && ($GLOBALS['TYPO3_REQUEST'] ?? null) instanceof ServerRequestInterface) {
+            $this->request = $GLOBALS['TYPO3_REQUEST'];
+        }
         return $this->request;
     }
 
@@ -125,29 +128,29 @@ class ParameterApi implements SingletonInterface
     public function getParameter($param)
     {
         $request = $this->getRequest();
-        $value = $request->getParsedBody()[$param] ?? $request->getQueryParams()[$param] ?? null;
+        $value = $request?->getParsedBody()[$param] ?? $request?->getQueryParams()[$param] ?? null;
         return $value;
     }
 
     public function getPostParameter($param)
     {
         $request = $this->getRequest();
-        $value = $request->getParsedBody()[$param] ?? null;
+        $value = $request?->getParsedBody()[$param] ?? null;
         return $value;
     }
 
     public function getGetParameter($param)
     {
         $request = $this->getRequest();
-        $value = $request->getQueryParams()[$param] ?? null;
+        $value = $request?->getQueryParams()[$param] ?? null;
         return $value;
     }
 
     public function getParameterMerged($param)
     {
         $request = $this->getRequest();
-        $getMergedWithPost = $request->getQueryParams()[$param] ?? [];
-        ArrayUtility::mergeRecursiveWithOverrule($getMergedWithPost, $request->getParsedBody()[$param] ?? []);
+        $getMergedWithPost = $request?->getQueryParams()[$param] ?? [];
+        ArrayUtility::mergeRecursiveWithOverrule($getMergedWithPost, $request?->getParsedBody()[$param] ?? []);
         return $getMergedWithPost;
     }
 

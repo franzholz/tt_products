@@ -19,6 +19,9 @@ services:
   JambageCom\TtProducts\Controller\Module\ToolsController:
     public: true
 
+  JambageCom\TtProducts\Controller\TaxajaxController:
+    public: true
+
   JambageCom\TtProducts\Controller\WithdrawalController:
     public: true
 
@@ -51,3 +54,5 @@ services:
   tx_ttproducts_pi_search_base:
     class: tx_ttproducts_pi_search_base
     public: true
+
+
