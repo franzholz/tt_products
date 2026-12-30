@@ -2,7 +2,7 @@
 /***************************************************************
 *  Copyright notice
 *
-*  (c) 2012 Franz Holzinger (franz@ttproducts.de)
+*  (c) 2012-2026 Franz Holzinger (franz@ttproducts.de)
 *  All rights reserved
 *
 *  This script is part of the TYPO3 project. The TYPO3 project is
@@ -12,7 +12,7 @@
 *  (at your option) any later version.
 *
 *  The GNU General Public License can be found at
-*  http://www.gnu.org/copyleft/gpl.html.
+*  http://gnu.org.
 *  A copy is found in the textfile GPL.txt and important notices to the license
 *  from the author is found in LICENSE.txt distributed with these scripts.
 *
@@ -88,6 +88,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                 }
             }
 
+            $parentField = '';
             if ($funcTablename == 'tt_products_cat') {
                 $parentField = 'parent_category';
             } elseif ($funcTablename == 'tx_dam_cat') {
@@ -100,10 +101,6 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                     $this->referenceField = 'reference_category';
                 }
             }
-
-            //		if (RequestApi::getConfigValue('sys_language_uid') &&
-            //				(!$this->catconf['language.'] ||
-            //				!$this->catconf['language.']['type'])) {
 
             if ($this->bUseLanguageTable($this->tableconf) && ($funcTablename == 'tt_products_cat')) {
                 $this->getTableObj()->setLanguage($this->config['LLkey']);
@@ -126,6 +123,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
 
     public function getRootCat()
     {
+        $result = '';
         $funcTablename = $this->getFuncTablename();
         if ($funcTablename == 'tt_products_cat') {
             $result = $this->conf['rootCategoryID'] ?? '';
@@ -178,16 +176,17 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
             $tableObj = $this->getTableObj();
             $rc = $rowArray = $this->get($uid . ' ', $pid, false);
             $orderBy = $this->tableconf['orderBy'] ?? '';
-            $uidArray = GeneralUtility::trimExplode(',', $uid);
+            $uidArray = GeneralUtility::trimExplode(',', (string)$uid);
 
             foreach ($uidArray as $actUid) {
                 if (!in_array($actUid, $rootArray)) {
                     $iCount = 0;
-                    $row = $rowArray[$actUid];
+                    $parent = 0;
+                    $row = $rowArray[$actUid] ?? null;
 
                     while (
                         is_array($row) &&
-                        ($parent = $row[$this->parentField]) &&
+                        ($parent = $row[$this->parentField] ?? 0) &&
                         ($iCount < 500)
                     ) {
                         $where = 'uid = ' . $parent;
@@ -242,7 +241,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
     ) {
         $bUseReference = false;
         $relatedArray = [];
-        $uidArray = $rootArray = GeneralUtility::trimExplode(',', (string) $rootUids);
+        $uidArray = $rootArray = GeneralUtility::trimExplode(',', (string)$rootUids);
         $tableObj = $this->getTableObj();
         if ($tableObj->needsInit()) {
             $tableObj->init($this->cObj, $this->getFuncTablename());
@@ -267,6 +266,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                 $row = $this->get($uid, $pid, in_array($uid, $rootArray), '', '', $orderBy);
 
                 if (
+                    is_array($row) &&
                     $this->referenceField != '' &&
                     !empty($row[$this->referenceField])
                 ) {
@@ -281,7 +281,6 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                     } else {
                         $where = '1=1';
                     }
-                    // 					$where .= ($pid ? ' AND pid IN (' . $pid . ')' : '');
                     $where .= $tableObj->enableFields();
 
                     $res = $tableObj->exec_SELECTquery(
@@ -304,7 +303,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
 
                             if (
                                 $this->referenceField != '' &&
-                                $row[$this->referenceField]
+                                !empty($row[$this->referenceField])
                             ) {
                                 $bUseReference = true;
                             }
@@ -322,7 +321,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
             $finalUidKeyArray = [];
             $fixedRelatedArray = [];
             foreach ($relatedArray as $uid => $row) {
-                if ($row[$this->referenceField]) {
+                if (is_array($row) && !empty($row[$this->referenceField])) {
                     $uid = $row[$this->referenceField];
                     $row['uid'] = $uid;
                     unset($row[$this->referenceField]);
@@ -337,11 +336,10 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
 
         return $relatedArray;
     }
-
     public function getRowFromTitle($title)
     {
-        $rc = $this->titleArray[$title];
-        if (is_array($rc)) {
+        $rc = $this->titleArray[$title] ?? null;
+        if (!is_array($rc)) {
             $tableObj = $this->getTableObj();
 
             $where = '1=1 ' . $tableObj->enableFields();
@@ -406,14 +404,14 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
 
     public function getRowCategory($row)
     {
-        $rc = $row['category'];
+        $rc = $row['category'] ?? null;
 
         return $rc;
     }
 
     public function getRowPid($row)
     {
-        $rc = $row['pid'];
+        $rc = $row['pid'] ?? null;
 
         return $rc;
     }
@@ -424,6 +422,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
     ) {
         if (!$cat) {
             $cnf = GeneralUtility::makeInstance('tx_ttproducts_config');
+            $catConfig = '';
 
             if ($this->getFuncTablename() == 'tt_products_cat') {
                 $cat = $cnf->conf['defaultCategoryID'] ?? '';
@@ -435,8 +434,8 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                 $catConfig = $cnf->config['defaultDAMCategoryID'] ?? '';
             }
 
-            if (strlen($catConfig)) {
-                if (strlen($cat)) {
+            if (strlen((string)$catConfig)) {
+                if (strlen((string)$cat)) {
                     $cat .= ',' . $catConfig;
                 } else {
                     $cat = $catConfig;
@@ -446,7 +445,7 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
 
         if ($cat) {
             $tableConf = $this->getTableConf($theCode);
-            $catArray = GeneralUtility::intExplode(',', $cat);
+            $catArray = GeneralUtility::intExplode(',', (string)$cat);
             $catArray = array_unique($catArray);
 
             if (
@@ -498,9 +497,9 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
         $allowedCats = ''
     ) {
         $relationArray = [];
-        $rootArray = GeneralUtility::trimExplode(',', (string) $rootUids);
-        $catArray = GeneralUtility::trimExplode(',', (string) $allowedCats);
-        $excludeArray = GeneralUtility::trimExplode(',', (string) $excludeCats);
+        $rootArray = GeneralUtility::trimExplode(',', (string)$rootUids);
+        $catArray = GeneralUtility::trimExplode(',', (string)$allowedCats);
+        $excludeArray = GeneralUtility::trimExplode(',', (string)$excludeCats);
         foreach ($excludeArray as $cat) {
             $excludeKey = array_search($cat, $catArray);
             if ($excludeKey !== false) {
@@ -598,17 +597,17 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                 $result = $discount;
             } else {
                 $rootCat = $this->getRootCat();
-                $rootArray = GeneralUtility::trimExplode(',', $rootCat);
+                $rootArray = GeneralUtility::trimExplode(',', (string)$rootCat);
                 $rootLine = $this->getRootline($rootArray, $cat, $pid);
 
                 if (is_array($rootLine) && count($rootLine)) {
                     foreach ($rootLine as $catFromLine => $catRow) {
-                        if ($catRow['discount_disable']) {
+                        if (!empty($catRow['discount_disable'])) {
                             $result = 0;
                             break;
                         }
 
-                        if ($catRow['discount'] > 0) {
+                        if (($catRow['discount'] ?? 0) > 0) {
                             $result = $catRow['discount'];
                             break;
                         }
@@ -631,14 +630,14 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
         if (!$bDiscountDisable) {
             $maxDiscount = floatval($discount);
             $rootCat = $this->getRootCat();
-            $rootArray = GeneralUtility::trimExplode(',', $rootCat);
+            $rootArray = GeneralUtility::trimExplode(',', (string)$rootCat);
 
             foreach ($catArray as $cat) {
                 $rootLine = $this->getRootline($rootArray, $cat, $pid);
 
                 if (is_array($rootLine) && count($rootLine)) {
                     foreach ($rootLine as $catFromLine => $catRow) {
-                        if ($maxDiscount < $catRow['discount']) {
+                        if ($maxDiscount < ($catRow['discount'] ?? 0)) {
                             $maxDiscount = $catRow['discount'];
                         }
                     }

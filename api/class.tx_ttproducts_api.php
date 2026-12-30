@@ -631,7 +631,7 @@ class tx_ttproducts_api
             ) {
                 if (
                     $type == 'bill' &&
-                    !$orderRow['bill_no']
+                    empty($orderRow['bill_no'])
                 ) {
                     $newBillNumber = self::generateBillNo(
                         $orderUid,

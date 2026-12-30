@@ -36,7 +36,9 @@
  *
  */
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use JambageCom\Div2007\Utility\TableUtility;
 use JambageCom\TtProducts\Database\Db;
+
 
 class tx_ttproducts_country extends tx_ttproducts_table_base
 {
@@ -52,7 +54,7 @@ class tx_ttproducts_country extends tx_ttproducts_table_base
         $result = parent::init($funcTablename);
 
         if ($result) {
-            $tablename = $this->getTablename();
+            $tablename = $this->getTablename() ?: 'static_countries';
             $cnf = GeneralUtility::makeInstance('tx_ttproducts_config');
             $tableConf = $cnf->getTableConf('static_countries');
             $this->getTableObj()->setDefaultFieldArray(['uid' => 'uid', 'pid' => 'pid']);
@@ -88,10 +90,9 @@ class tx_ttproducts_country extends tx_ttproducts_table_base
             $rc = $this->dataArray[$country_code];
         }
         if (!$rc || $where) {
-            $tableObj = $this->getTableObj();
-
+            $tablename = 'static_countries';
             if (!empty($country_code)) {
-                $whereString = 'cn_iso_3 = ' . Db::quote($country_code, $tableObj->name);
+                $whereString = 'cn_iso_3 = ' . Db::quote($country_code, $tablename);
             } else {
                 $whereString = '1=1';
             }
@@ -99,23 +100,21 @@ class tx_ttproducts_country extends tx_ttproducts_table_base
                 $whereString .= ' AND ' . $where;
             }
 
-            $whereString .= ' ' . $tableObj->enableFields();
             $fields = ($fields ?: '*');
+            $rows = Db::selectRows($fields, $tablename, $whereString);
 
-            $res = $tableObj->exec_SELECTquery($fields, $whereString);
-            if ($res !== false) {
+            if (is_array($rows)) {
                 if ($country_code) {
-                    $row = $res->fetchAssociative();
+                    $row = reset($rows);
                     $rc = is_array($row) ? $row : [];
                     if (!empty($rc['cn_iso_3'])) {
                         $this->dataArray[$rc['cn_iso_3']] = $rc;
                     }
                 } else {
-                    while ($row = $res->fetchAssociative()) {
+                    foreach ($rows as $row) {
                         $rc[] = $this->dataArray[$row['uid']] = $row;
                     }
                 }
-                $res->free();
             }
         }
 
