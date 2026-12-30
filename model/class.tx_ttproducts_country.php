@@ -2,13 +2,13 @@
 /***************************************************************
 *  Copyright notice
 *
-*  (c) 2012 Franz Holzinger (franz@ttproducts.de)
+*  (c) 2012-2026 Franz Holzinger (franz@ttproducts.de)
 *  All rights reserved
 *
 *  This script is part of the TYPO3 project. The TYPO3 project is
 *  free software; you can redistribute it and/or modify
 *  it under the terms of the GNU General Public License as published by
-*  the Free Software Foundation; either version 2 of the License, or
+*  the Free Software Foundation; either version 2 of the License or
 *  (at your option) any later version.
 *
 *  The GNU General Public License can be found at
@@ -35,7 +35,6 @@
  *
  *
  */
-use JambageCom\Div2007\Utility\CompatibilityUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use JambageCom\TtProducts\Database\Db;
 
@@ -89,10 +88,10 @@ class tx_ttproducts_country extends tx_ttproducts_table_base
             $rc = $this->dataArray[$country_code];
         }
         if (!$rc || $where) {
-            $pageRepository = CompatibilityUtility::getPageRepository();
+            $tableObj = $this->getTableObj();
 
             if (!empty($country_code)) {
-                $whereString = 'cn_iso_3 = ' . Db::quote($country_code, $this->getTableObj()->name);
+                $whereString = 'cn_iso_3 = ' . Db::quote($country_code, $tableObj->name);
             } else {
                 $whereString = '1=1';
             }
@@ -100,23 +99,24 @@ class tx_ttproducts_country extends tx_ttproducts_table_base
                 $whereString .= ' AND ' . $where;
             }
 
-            $whereString .= ' ' . $pageRepository->enableFields($this->getTablename());
+            $whereString .= ' ' . $tableObj->enableFields();
             $fields = ($fields ?: '*');
-            // Fetching the products
 
-            $res = $this->getTableObj()->exec_SELECTquery($fields, $whereString);
-            if ($country_code) {
-                $row = $res->fetchAssociative();
-                $rc = $row;
-                if ($row) {
-                    $this->dataArray[$row['cn_iso_3']] = $row;
+            $res = $tableObj->exec_SELECTquery($fields, $whereString);
+            if ($res !== false) {
+                if ($country_code) {
+                    $row = $res->fetchAssociative();
+                    $rc = is_array($row) ? $row : [];
+                    if (!empty($rc['cn_iso_3'])) {
+                        $this->dataArray[$rc['cn_iso_3']] = $rc;
+                    }
+                } else {
+                    while ($row = $res->fetchAssociative()) {
+                        $rc[] = $this->dataArray[$row['uid']] = $row;
+                    }
                 }
-            } else {
-                while ($row = $res->fetchAssociative()) {
-                    $rc[] = $this->dataArray[$row['uid']] = $row;
-                }
+                $res->free();
             }
-            $res->free();
         }
 
         return $rc;

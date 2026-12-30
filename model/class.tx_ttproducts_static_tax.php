@@ -337,13 +337,13 @@ class tx_ttproducts_static_tax extends tx_ttproducts_table_base
 
         if ($isValid) {
             $uids = implode(',', $uidArray);
-            $where = 'uid_local IN (' . $uids . ')' . $pageRepository->enableFields('tt_products_products_mm_tax_categories');
+            $where = 'uid_local IN (' . $uids . ')';
             $rowArray =
-            Db::selectRows(
-                '*',
-                'tt_products_products_mm_tax_categories',
-                $where
-            );
+                Db::selectRows(
+                    '*',
+                    'tt_products_products_mm_tax_categories',
+                    $where
+                );
             if (
                 is_array($rowArray) &&
                 !empty($rowArray)

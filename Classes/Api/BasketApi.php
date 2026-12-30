@@ -255,15 +255,17 @@ class BasketApi implements SingletonInterface
             if (count($uidArr) == 0) {
                 return false;
             }
+            $tablesObj = GeneralUtility::makeInstance('tx_ttproducts_tables');
+            $itemTable = $tablesObj->get($funcTablename, false);
             $where .= ' AND uid IN (' . implode(',', $uidArr) . ')' . ($pid_list != '' ? ' AND pid IN (' . $pid_list . ')' : '') .
-            $pageRepository->enableFields($funcTablename);
+                $itemTable->getTableObj()->enableFields();
 
             $rows =
-            Db::selectRows(
-                '*',
-                'tt_products',
-                $where
-            );
+                Db::selectRows(
+                    '*',
+                    'tt_products',
+                    $where
+                );
 
             if (
                 is_array($rows)

@@ -571,7 +571,7 @@ class tx_ttproducts_voucher extends tx_ttproducts_table_base
                 }
                 $whereGeneral .= ' AND code=' . Db::quote($voucherCode, $voucherTable);
             }
-            $where = $whereGeneral . $pageRepository->enableFields($voucherTable);
+            $where = $whereGeneral . $this->getTableObj()->enableFields();
             $fields = implode(',', $voucherfieldArray);
 
             $res = Db::select($fields, $voucherTable, $where);
