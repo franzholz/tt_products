@@ -105,7 +105,7 @@ class tx_ttproducts_pi_int_base extends AbstractPlugin implements SingletonInter
         $this->bRunAjax = $bRunAjax;
     }
 
-    private function getRequest(): ServerRequestInterface
+    protected static function getRequest(): ServerRequestInterface
     {
         return $GLOBALS['TYPO3_REQUEST'];
     }

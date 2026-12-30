@@ -1,4 +1,6 @@
 <?php
+
+use TYPO3\CMS\Core\Attribute\AsAllowedCallable;
 /***************************************************************
 *  Copyright notice
 *
@@ -58,6 +60,7 @@ class tx_ttproducts_pi1 implements SingletonInterface
     /**
      * Main method. Call this from TypoScript by a USER cObject.
      */
+    #[AsAllowedCallable]
     public function main($content, $conf)
     {
         $pibaseObj = GeneralUtility::makeInstance('tx_ttproducts_pi1_base');
@@ -80,6 +83,7 @@ class tx_ttproducts_pi1 implements SingletonInterface
     /**
      * Main method for the cached object. Call this from TypoScript by a USER or COBJ cObject.
      */
+    #[AsAllowedCallable]
     public function getUserFunc($content, $conf)
     {
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace JambageCom\TtProducts\Api;
 
+use TYPO3\CMS\Core\Attribute\AsAllowedCallable;
+
 /***************************************************************
  *  Copyright notice
  *
@@ -93,6 +95,7 @@ class BasketApi implements SingletonInterface
         return $count;
     }
 
+    #[AsAllowedCallable]
     public function getQuantity($content, $basketConf)
     {
         $count = '';

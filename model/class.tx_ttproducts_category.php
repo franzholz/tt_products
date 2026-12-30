@@ -244,6 +244,9 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
         $relatedArray = [];
         $uidArray = $rootArray = GeneralUtility::trimExplode(',', (string) $rootUids);
         $tableObj = $this->getTableObj();
+        if ($tableObj->needsInit()) {
+            $tableObj->init($this->cObj, $this->getFuncTablename());
+        }
         $rootLine = $this->getRootline($uidArray, $currentCat, $pid);
 
         if (empty($rootLine)) {
@@ -288,24 +291,26 @@ class tx_ttproducts_category extends tx_ttproducts_category_base
                         Db::stripOrderBy($orderBy)
                     );
 
-                    while ($row = $res->fetchAssociative()) {
-                        if (
-                            is_array($tableObj->langArray) &&
-                            !empty($tableObj->langArray[$row[$labelFieldname]])
-                        ) {
-                            $row[$labelFieldname] = $tableObj->langArray[$row[$labelFieldname]];
-                        }
-                        $this->dataArray[$row['uid']] = $row;
-                        $relatedArray[$row['uid']] = $row;
+                    if ($res !== false) {
+                        while ($row = $res->fetchAssociative()) {
+                            if (
+                                is_array($tableObj->langArray) &&
+                                !empty($tableObj->langArray[$row[$labelFieldname]])
+                            ) {
+                                $row[$labelFieldname] = $tableObj->langArray[$row[$labelFieldname]];
+                            }
+                            $this->dataArray[$row['uid']] = $row;
+                            $relatedArray[$row['uid']] = $row;
 
-                        if (
-                            $this->referenceField != '' &&
-                            $row[$this->referenceField]
-                        ) {
-                            $bUseReference = true;
+                            if (
+                                $this->referenceField != '' &&
+                                $row[$this->referenceField]
+                            ) {
+                                $bUseReference = true;
+                            }
                         }
+                        $res->free();
                     }
-                    $res->free();
                 }
             }
         }

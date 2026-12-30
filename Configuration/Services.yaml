@@ -39,3 +39,15 @@ services:
       - name: event.listener
         identifier: 'ttproductsCodeListener'
         event: TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent
+
+  tx_ttproducts_pi1_base:
+    class: tx_ttproducts_pi1_base
+    public: true
+
+  tx_ttproducts_pi_int_base:
+    class: tx_ttproducts_pi_int_base
+    public: true
+
+  tx_ttproducts_pi_search_base:
+    class: tx_ttproducts_pi_search_base
+    public: true

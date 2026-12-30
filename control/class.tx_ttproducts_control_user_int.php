@@ -1,4 +1,6 @@
 <?php
+
+use TYPO3\CMS\Core\Attribute\AsAllowedCallable;
 /***************************************************************
 *  Copyright notice
 *
@@ -43,6 +45,7 @@ class tx_ttproducts_control_user_int implements SingletonInterface
     /**
      * Main method for the control object for the single view.
      */
+    #[AsAllowedCallable]
     public function singleCtrl($content, $conf)
     {
         $ctrlSingleObj = GeneralUtility::makeInstance('tx_ttproducts_control_single');
