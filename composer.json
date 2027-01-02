@@ -64,7 +64,7 @@
   "extra": {
     "typo3/cms": {
       "extension-key": "tt_products",
-      "version": "2.17.0",
+      "version": "2.17.1",
       "Package": {
         "providesPackages": {}
       }
