@@ -310,7 +310,7 @@ class ActivityController implements SingletonInterface
 
         if ($checkRequired || $checkAllowed) {
             $check = ($checkRequired ?: $checkAllowed);
-            //             $check = ($check ? $check : $giftRequired);
+
             if (
                 $checkAllowed == 'email'
             ) {

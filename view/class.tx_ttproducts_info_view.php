@@ -275,9 +275,10 @@ class tx_ttproducts_info_view implements SingletonInterface
                     $countryArray = $staticInfoApi->initCountries('ALL', '', false, $whereCountries);
                     $markerArray['###PERSON_COUNTRY_FIRST###'] = current($countryArray);
                     $markerArray['###PERSON_COUNTRY_FIRST_HIDDEN###'] = '<input type="hidden" name="recs[personinfo][country_code]" size="3" value="' . current(array_keys($countryArray)) . '">';
-
+                    $selectedBillingCountry = $countryCode ?? ($countryCodeArray['billing'] ?? '');
                     $markerArray['###PERSON_COUNTRY###'] =
-                        $staticInfoApi->getStaticInfoName($countryCodeArray['billing'], 'COUNTRIES', '', '');
+                        $staticInfoApi->getStaticInfoName($selectedBillingCountry, 'COUNTRIES', '', '');
+
                     unset($outSelectedArray);
 
                     $markerArray['###DELIVERY_COUNTRY_CODE###'] =
@@ -363,13 +364,9 @@ class tx_ttproducts_info_view implements SingletonInterface
                         0,
                         'field_personinfo_country_code'
                     );
+                $selectedBillingCountry = $countryCode ?? ($countryCodeArray['billing'] ?? '');
                 $markerArray['###PERSON_COUNTRY###'] =
-                    $staticInfoApi->getStaticInfoName(
-                        $countryCodeArray['billing'],
-                        'COUNTRIES',
-                        '',
-                        ''
-                    );
+                    $staticInfoApi->getStaticInfoName($selectedBillingCountry, 'COUNTRIES', '', '');
 
                 $markerArray['###DELIVERY_COUNTRY_CODE###'] =
                     $staticInfoApi->buildStaticInfoSelector(
