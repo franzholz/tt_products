@@ -1,3 +1,6 @@
+2027-01-02  Franz Holzinger  <franz@ttproducts.de>
+    * Version 2.17.1: bugfixes for TYPO3 14 and PHP 8.4 (billing country fallback in info view).
+
 2026-12-30  Franz Holzinger  <franz@ttproducts.de>
     * [FEATURE] Add full compatibility with TYPO3 v14 and PHP 8.4 while keeping TYPO3 v13 support
     * [TASK] Drop dependency on typo3db_legacy; migrate all remaining database queries and result handling to Doctrine DBAL
